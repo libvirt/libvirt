@@ -1147,7 +1147,7 @@ bhyveBuildSysinfoArgStr(virSysinfoDef *sysinfo,
 
 virCommand *
 virBhyveProcessBuildBhyveCmd(struct _bhyveConn *driver, virDomainDef *def,
-                             bool dryRun)
+                             bool resume, bool dryRun)
 {
     /*
      * /usr/sbin/bhyve -c 2 -m 256 -AI -H -P \
@@ -1163,6 +1163,12 @@ virBhyveProcessBuildBhyveCmd(struct _bhyveConn *driver, virDomainDef *def,
     unsigned nisacontrollers = 0;
     unsigned nvcpus = virDomainDefGetVcpus(def);
     size_t ncells = virDomainNumaGetNodeCount(def->numa);
+
+    if (resume) {
+        virCommandAddArg(cmd, "-r");
+        virCommandAddArgFormat(cmd, "%s/%s/snapshot", driver->config->snapshotDir,
+                               def->name);
+    }
 
     /* Monitor mode */
     if (!driver->privileged) {
@@ -1423,6 +1429,20 @@ virBhyveProcessBuildResetCmd(struct _bhyveConn *driver G_GNUC_UNUSED,
 
     virCommandAddArg(cmd, "--force-reset");
     virCommandAddArgPair(cmd, "--vm", def->name);
+
+    return cmd;
+}
+
+virCommand *
+virBhyveProcessBuildSuspendCmd(struct _bhyveConn *driver,
+                               virDomainDef *def)
+{
+    virCommand *cmd = virCommandNew("bhyvectl");
+
+    virCommandAddArgFormat(cmd, "--suspend=%s/%s/snapshot",
+                           driver->config->snapshotDir, def->name);
+    virCommandAddArgPair(cmd, "--vm", def->name);
+    virCommandAddArgPair(cmd, "--rundir", driver->config->bhyveRunDir);
 
     return cmd;
 }

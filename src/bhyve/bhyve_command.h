@@ -31,6 +31,7 @@
 
 virCommand *virBhyveProcessBuildBhyveCmd(struct _bhyveConn *driver,
                                          virDomainDef *def,
+                                         bool resume,
                                          bool dryRun);
 
 virCommand *
@@ -43,6 +44,10 @@ virBhyveProcessBuildLoadCmd(struct _bhyveConn *driver, virDomainDef *def,
 
 virCommand *
 virBhyveProcessBuildResetCmd(struct _bhyveConn *driver, virDomainDef *def);
+
+virCommand *
+virBhyveProcessBuildSuspendCmd(struct _bhyveConn *driver,
+                               virDomainDef *def);
 
 virCommand *
 virBhyveProcessBuildGetVMPidCmd(struct _bhyveConn *driver, virDomainDef *def);

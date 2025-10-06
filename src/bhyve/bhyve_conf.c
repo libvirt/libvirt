@@ -94,6 +94,8 @@ virBhyveDriverConfigNew(bool privileged)
         cfg->logDir = g_strdup_printf("%s/bhyve/log", cachedir);
     }
 
+    cfg->snapshotDir = g_build_filename(cfg->stateDir, "snapshot", NULL);
+
     cfg->bhyveloadTimeout = 300;
     cfg->bhyveloadTimeoutKill = 15;
 
@@ -153,6 +155,7 @@ virBhyveDriverConfigDispose(void *obj)
     g_free(cfg->logDir);
     g_free(cfg->nvramDir);
     g_free(cfg->stateDir);
+    g_free(cfg->snapshotDir);
     g_free(cfg->bhyveRunDir);
 
     g_free(cfg->ubootPath);

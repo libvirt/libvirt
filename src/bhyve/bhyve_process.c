@@ -377,7 +377,8 @@ bhyveConnectAgent(struct _bhyveConn *driver G_GNUC_UNUSED, virDomainObj *vm)
 static int
 virBhyveProcessStartImpl(struct _bhyveConn *driver,
                          virDomainObj *vm,
-                         virDomainRunningReason reason)
+                         virDomainRunningReason reason,
+                         bool resume)
 {
     g_autofree char *devmap_file = NULL;
     g_autofree char *devicemap = NULL;
@@ -421,7 +422,7 @@ virBhyveProcessStartImpl(struct _bhyveConn *driver,
         goto cleanup;
 
     /* Call bhyve to start the VM */
-    if (!(cmd = virBhyveProcessBuildBhyveCmd(driver, vm->def, false)))
+    if (!(cmd = virBhyveProcessBuildBhyveCmd(driver, vm->def, resume, false)))
         goto cleanup;
 
     virCommandSetOutputFD(cmd, &logfd);
@@ -493,8 +494,11 @@ virBhyveProcessStartImpl(struct _bhyveConn *driver,
         goto cleanup;
     }
 
-    /* /dev/vmm can appear before the monitor mode IPC socket is ready. */
-    if (!driver->privileged && bhyveProcessWaitForVMPid(vm) < 0)
+    /* /dev/vmm can appear before the monitor mode IPC socket is ready.
+     * A loader also creates it before bhyve starts restoring
+     * a suspended VM. */
+    if ((!driver->privileged || resume) &&
+        bhyveProcessWaitForVMPid(vm) < 0)
         goto cleanup;
 
     vm->def->id = vm->pid;
@@ -698,7 +702,7 @@ virBhyveProcessStart(bhyveConn *driver,
     if (bhyveProcessPrepareHost(driver, vm->def, flags) < 0)
         goto cleanup;
 
-    return virBhyveProcessStartImpl(driver, vm, reason);
+    return virBhyveProcessStartImpl(driver, vm, reason, false);
 
  cleanup:
     virErrorPreserveLast(&save_err);
@@ -756,9 +760,10 @@ bhyveProcessRemoveIPCSocket(struct _bhyveConn *driver,
 static int
 virBhyveProcessStopImpl(struct _bhyveConn *driver,
                         virDomainObj *vm,
-                        virDomainShutoffReason reason,
+                        int reason,
                         bool forceCleanup,
-                        bool restoreDef)
+                        bool restoreDef,
+                        bool suspend)
 {
     int ret = 0;
     size_t i = 0;
@@ -787,6 +792,20 @@ virBhyveProcessStopImpl(struct _bhyveConn *driver,
         }
     }
 
+    if (suspend) {
+        g_autofree char *snapshot_dir = g_build_filename(driver->config->snapshotDir,
+                                                        vm->def->name, NULL);
+
+        if (g_mkdir_with_parents(snapshot_dir, 0700) < 0) {
+            virReportSystemError(errno,
+                                 _("Failed to mkdir %1$s"), snapshot_dir);
+            ret = -1;
+            if (!save_err)
+                virErrorPreserveLast(&save_err);
+            goto cleanup;
+        }
+    }
+
     /* Destroy monitor before running the actual destroy command to prevent
      * it from detecting VM shutdown and entering this cleanup routine again */
     if ((priv != NULL) && (priv->mon != NULL))
@@ -794,7 +813,10 @@ virBhyveProcessStopImpl(struct _bhyveConn *driver,
 
     virBhyveDomainObjStopWorker(vm);
 
-    cmd = virBhyveProcessBuildDestroyCmd(driver, vm->def);
+    if (suspend)
+        cmd = virBhyveProcessBuildSuspendCmd(driver, vm->def);
+    else
+        cmd = virBhyveProcessBuildDestroyCmd(driver, vm->def);
     if (virCommandRun(cmd, NULL) < 0) {
         /* Only failure of the actual destroy command warrants unsuccessful return code,
          * other failures are not considered critical */
@@ -832,7 +854,9 @@ virBhyveProcessStopImpl(struct _bhyveConn *driver,
 
     virCloseCallbacksDomainRemove(vm, NULL, bhyveProcessAutoDestroy);
 
-    virDomainObjSetState(vm, VIR_DOMAIN_SHUTOFF, reason);
+    virDomainObjSetState(vm,
+                         suspend ? VIR_DOMAIN_PAUSED : VIR_DOMAIN_SHUTOFF,
+                         reason);
     vm->pid = 0;
     vm->def->id = -1;
 
@@ -842,7 +866,7 @@ virBhyveProcessStopImpl(struct _bhyveConn *driver,
     bhyveProcessRemoveDomainStatus(driver->config->stateDir, vm->def->name);
     bhyveProcessRemoveIPCSocket(driver, vm->def->name);
 
-    if (restoreDef)
+    if (restoreDef && !suspend)
         virDomainObjRemoveTransientDef(vm);
 
  cleanup:
@@ -856,7 +880,16 @@ virBhyveProcessStop(struct _bhyveConn *driver,
                     virDomainShutoffReason reason,
                     bool forceCleanup)
 {
-    return virBhyveProcessStopImpl(driver, vm, reason, forceCleanup, true);
+    return virBhyveProcessStopImpl(driver, vm, reason, forceCleanup, true,
+                                   false);
+}
+
+int
+virBhyveProcessSuspend(struct _bhyveConn *driver,
+                       virDomainObj *vm)
+{
+    return virBhyveProcessStopImpl(driver, vm, VIR_DOMAIN_PAUSED_USER,
+                                   false, false, true);
 }
 
 int
@@ -885,10 +918,11 @@ virBhyveProcessRestart(struct _bhyveConn *driver,
                        virDomainObj *vm)
 {
     if (virBhyveProcessStopImpl(driver, vm, VIR_DOMAIN_SHUTOFF_SHUTDOWN,
-                                false, false) < 0)
+                                false, false, false) < 0)
         return -1;
 
-    if (virBhyveProcessStartImpl(driver, vm, VIR_DOMAIN_RUNNING_BOOTED) < 0)
+    if (virBhyveProcessStartImpl(driver, vm, VIR_DOMAIN_RUNNING_BOOTED,
+                                 false) < 0)
         return -1;
 
     return 0;
@@ -903,6 +937,14 @@ virBhyveProcessReset(struct _bhyveConn *driver, virDomainObj *vm)
         return -1;
 
     return 0;
+}
+
+int
+virBhyveProcessResume(struct _bhyveConn *driver,
+                      virDomainObj *vm)
+{
+    return virBhyveProcessStartImpl(driver, vm, VIR_DOMAIN_RUNNING_UNPAUSED,
+                                    true);
 }
 
 int

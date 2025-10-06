@@ -47,11 +47,17 @@ int virBhyveProcessStop(struct _bhyveConn *driver,
                         virDomainShutoffReason reason,
                         bool forceCleanup);
 
+int virBhyveProcessSuspend(struct _bhyveConn *driver,
+                           virDomainObj *vm);
+
 int virBhyveProcessRestart(struct _bhyveConn *driver,
                            virDomainObj *vm);
 
 int virBhyveProcessReset(struct _bhyveConn *driver,
                          virDomainObj *vm);
+
+int virBhyveProcessResume(struct _bhyveConn *driver,
+                          virDomainObj *vm);
 
 int virBhyveProcessShutdown(virDomainObj *vm);
 

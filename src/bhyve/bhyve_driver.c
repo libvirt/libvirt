@@ -797,7 +797,7 @@ bhyveConnectDomainXMLToNative(virConnectPtr conn,
         virBufferAddChar(&buf, '\n');
     }
 
-    if (!(cmd = virBhyveProcessBuildBhyveCmd(privconn, def, true)))
+    if (!(cmd = virBhyveProcessBuildBhyveCmd(privconn, def, false, true)))
         return NULL;
 
     virCommandToStringBuf(cmd, &buf, false, false);
@@ -1472,6 +1472,13 @@ bhyveStateInitialize(bool privileged,
         virReportSystemError(errno,
                              _("Failed to mkdir %1$s"),
                              cfg->stateDir);
+        goto cleanup;
+    }
+
+    if (g_mkdir_with_parents(cfg->snapshotDir, 0700) < 0) {
+        virReportSystemError(errno,
+                             _("Failed to mkdir %1$s"),
+                             cfg->snapshotDir);
         goto cleanup;
     }
 
@@ -3227,6 +3234,97 @@ bhyveDomainGetGuestInfo(virDomainPtr domain,
 
 
 static int
+bhyveDomainSuspend(virDomainPtr domain)
+{
+    struct _bhyveConn *driver = domain->conn->privateData;
+    g_autoptr(virBhyveDriverConfig) cfg = virBhyveDriverGetConfig(driver);
+    virDomainObj *vm;
+    virObjectEvent *event = NULL;
+    int ret = -1;
+
+    if (!(vm = bhyveDomObjFromDomain(domain)))
+        return -1;
+
+    if (virDomainSuspendEnsureACL(domain->conn, vm->def) < 0)
+        goto cleanup;
+
+    if (!virBhyveCapsGet(bhyveDriverGetBhyveCaps(driver), BHYVE_CAP_SUSPEND_RESUME)) {
+        virReportError(VIR_ERR_OPERATION_UNSUPPORTED, "%s",
+                       _("bhyve does not support suspend/resume"));
+        goto cleanup;
+    }
+
+    if (virDomainObjCheckActive(vm) < 0)
+        goto cleanup;
+
+    if (virDomainObjGetState(vm, NULL) != VIR_DOMAIN_PAUSED) {
+        if (virBhyveProcessSuspend(driver, vm) < 0)
+            goto cleanup;
+
+        event = virDomainEventLifecycleNewFromObj(vm,
+                                                  VIR_DOMAIN_EVENT_SUSPENDED,
+                                                  VIR_DOMAIN_EVENT_SUSPENDED_PAUSED);
+    }
+
+    if (virDomainObjSave(vm, driver->xmlopt, cfg->stateDir) < 0)
+        goto cleanup;
+
+    ret = 0;
+
+ cleanup:
+    virObjectEventStateQueue(driver->domainEventState, event);
+    virDomainObjEndAPI(&vm);
+    return ret;
+}
+
+
+static int
+bhyveDomainResume(virDomainPtr domain)
+{
+    struct _bhyveConn *driver = domain->conn->privateData;
+    g_autoptr(virBhyveDriverConfig) cfg = virBhyveDriverGetConfig(driver);
+    virDomainObj *vm;
+    virObjectEvent *event = NULL;
+    int ret = -1;
+
+    if (!(vm = bhyveDomObjFromDomain(domain)))
+        return -1;
+
+    if (virDomainResumeEnsureACL(domain->conn, vm->def) < 0)
+        goto cleanup;
+
+    if (!virBhyveCapsGet(bhyveDriverGetBhyveCaps(driver), BHYVE_CAP_SUSPEND_RESUME)) {
+        virReportError(VIR_ERR_OPERATION_UNSUPPORTED, "%s",
+                       _("bhyve does not support suspend/resume"));
+        goto cleanup;
+    }
+
+    if (virDomainObjGetState(vm, NULL) != VIR_DOMAIN_PAUSED) {
+        virReportError(VIR_ERR_OPERATION_INVALID, "%s",
+                       _("cannot resume domain not in paused state"));
+        goto cleanup;
+    }
+
+    if (virBhyveProcessResume(driver, vm) < 0)
+        goto cleanup;
+
+    event = virDomainEventLifecycleNewFromObj(vm,
+                                              VIR_DOMAIN_EVENT_RESUMED,
+                                              VIR_DOMAIN_EVENT_RESUMED_UNPAUSED);
+
+    if (virDomainObjSave(vm, driver->xmlopt, cfg->stateDir) < 0)
+        goto cleanup;
+
+    ret = 0;
+
+ cleanup:
+    virObjectEventStateQueue(driver->domainEventState, event);
+    virDomainObjEndAPI(&vm);
+    return ret;
+}
+
+
+static int
 bhyveDomainReset(virDomainPtr domain, unsigned int flags)
 {
     virDomainObj *vm;
@@ -3334,6 +3432,8 @@ static virHypervisorDriver bhyveHypervisorDriver = {
     .domainGetGuestInfo = bhyveDomainGetGuestInfo, /* 12.7.0 */
     .domainSetLifecycleAction = bhyveDomainSetLifecycleAction, /* 12.8.0 */
     .domainReset = bhyveDomainReset, /* 12.9.0 */
+    .domainSuspend = bhyveDomainSuspend, /* 13.0.0 */
+    .domainResume = bhyveDomainResume, /* 13.0.0 */
 };
 
 

@@ -70,7 +70,7 @@ static int testCompareXMLToArgvFiles(const char *xml,
         goto out;
     }
 
-    cmd = virBhyveProcessBuildBhyveCmd(&driver, vm->def, false);
+    cmd = virBhyveProcessBuildBhyveCmd(&driver, vm->def, false, false);
     if (vm->def->os.loader)
         ldcmd = virCommandNew("dummy");
     else
