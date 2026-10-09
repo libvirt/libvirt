@@ -222,6 +222,7 @@
                       <attribute name="dev">
                         <ref name="absFilePath"/>
                       </attribute>
+                      <ref name="fdgroup"/>
                       <interleave>
                         <zeroOrMore>
                           <ref name="devSeclabel"/>
@@ -304,6 +305,7 @@
                     <attribute name="dev">
                       <ref name="absFilePath"/>
                     </attribute>
+                    <ref name="fdgroup"/>
                     <interleave>
                       <zeroOrMore>
                         <ref name="devSeclabel"/>

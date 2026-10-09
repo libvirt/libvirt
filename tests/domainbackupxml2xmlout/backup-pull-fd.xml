@@ -9,8 +9,8 @@
     <disk name='vdc' backup='yes' type='file' backupmode='full'>
       <scratch file='/path/to/file' fdgroup='scratchfd-vdc'/>
     </disk>
-    <disk name='vdd' backup='yes' type='file' backupmode='incremental' incremental='1525889631'>
-      <scratch file='/path/to/file'/>
+    <disk name='vdd' backup='yes' type='block' backupmode='incremental' incremental='1525889631'>
+      <scratch dev='/dev/something' fdgroup='scratchfd-vdd'/>
     </disk>
     <disk name='vde' backup='yes' type='file' backupmode='incremental' incremental='blah'>
       <scratch file='/path/to/file'/>
