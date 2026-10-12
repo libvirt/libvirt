@@ -191,22 +191,25 @@ qemuSetupImageCgroupInternal(virDomainObj *vm,
                              virStorageSource *src,
                              bool forceReadonly)
 {
-    g_autofree char *path = NULL;
-    bool readonly = src->readonly || forceReadonly;
 
     if (src->type == VIR_STORAGE_TYPE_NVME) {
-        /* Even though disk is R/O we can't make it so in
-         * CGroups. QEMU will try to do some ioctl()-s over the
-         * device and such operations are considered R/W by the
-         * kernel */
-        readonly = false;
+        g_autofree char *path = NULL;
 
         if (!(path = virPCIDeviceAddressGetIOMMUGroupDev(&src->nvme->pciAddr)))
             return -1;
 
         if (qemuSetupImagePathCgroup(vm, QEMU_DEV_VFIO, false) < 0)
             return -1;
+
+        /* Even though disk is R/O we can't make it so in
+         * CGroups. QEMU will try to do some ioctl()-s over the
+         * device and such operations are considered R/W by the
+         * kernel */
+        if (qemuSetupImagePathCgroup(vm, path, false) < 0)
+            return -1;
     } else {
+        bool readonly = src->readonly || forceReadonly;
+
         if (!src->path ||
             !virStorageSourceIsLocalStorage(src) ||
             virStorageSourceIsFD(src)) {
@@ -215,7 +218,8 @@ qemuSetupImageCgroupInternal(virDomainObj *vm,
             return 0;
         }
 
-        path = g_strdup(src->path);
+        if (qemuSetupImagePathCgroup(vm, src->path, readonly) < 0)
+            return -1;
     }
 
     if (virStoragePRDefIsManaged(src->pr) &&
@@ -223,7 +227,7 @@ qemuSetupImageCgroupInternal(virDomainObj *vm,
         qemuSetupImagePathCgroup(vm, QEMU_DEVICE_MAPPER_CONTROL_PATH, false) < 0)
         return -1;
 
-    return qemuSetupImagePathCgroup(vm, path, readonly);
+    return 0;
 }
 
 
