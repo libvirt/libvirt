@@ -267,16 +267,21 @@ qemuDomainSetupDisk(virStorageSource *src,
                     GSList **paths)
 {
     virStorageSource *next;
-    bool hasNVMe = false;
+
+    /* This returns a list of paths that need to be considered for creation
+     * of the /dev/ filesystem entries in the private mount namespace. As this
+     * is called per-disk the final list can contain duplicates */
 
     for (next = src; virStorageSourceIsBacking(next); next = next->backingStore) {
-        g_autofree char *tmpPath = NULL;
 
         if (next->type == VIR_STORAGE_TYPE_NVME) {
-            hasNVMe = true;
+            g_autofree char *tmpPath = NULL;
 
             if (!(tmpPath = virPCIDeviceAddressGetIOMMUGroupDev(&next->nvme->pciAddr)))
                 return -1;
+
+            *paths = g_slist_prepend(*paths, g_steal_pointer(&tmpPath));
+            *paths = g_slist_prepend(*paths, g_strdup(QEMU_DEV_VFIO));
         } else {
             GSList *targetPaths = NULL;
 
@@ -290,8 +295,6 @@ qemuDomainSetupDisk(virStorageSource *src,
                 continue;
             }
 
-            tmpPath = g_strdup(next->path);
-
             if (virDevMapperGetTargets(next->path, &targetPaths) < 0 &&
                 errno != ENOSYS) {
                 virReportSystemError(errno,
@@ -302,17 +305,14 @@ qemuDomainSetupDisk(virStorageSource *src,
 
             if (targetPaths)
                 *paths = g_slist_concat(g_slist_reverse(targetPaths), *paths);
-        }
 
-        *paths = g_slist_prepend(*paths, g_steal_pointer(&tmpPath));
+            *paths = g_slist_prepend(*paths, g_strdup(next->path));
+        }
     }
 
     /* qemu-pr-helper might require access to /dev/mapper/control. */
     if (src->pr)
         *paths = g_slist_prepend(*paths, g_strdup(QEMU_DEVICE_MAPPER_CONTROL_PATH));
-
-    if (hasNVMe)
-        *paths = g_slist_prepend(*paths, g_strdup(QEMU_DEV_VFIO));
 
     return 0;
 }
