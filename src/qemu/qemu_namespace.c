@@ -263,6 +263,53 @@ qemuDomainSetupDev(virSecurityManager *mgr,
 
 
 static int
+qemuDomainSetupDiskOne(virStorageSource *src,
+                       GSList **paths)
+{
+    if (src->type == VIR_STORAGE_TYPE_NVME) {
+        g_autofree char *tmpPath = NULL;
+
+        if (!(tmpPath = virPCIDeviceAddressGetIOMMUGroupDev(&src->nvme->pciAddr)))
+            return -1;
+
+        *paths = g_slist_prepend(*paths, g_steal_pointer(&tmpPath));
+        *paths = g_slist_prepend(*paths, g_strdup(QEMU_DEV_VFIO));
+    } else {
+        GSList *targetPaths = NULL;
+
+        if (src->dataFileStore &&
+            virStorageSourceIsLocalStorage(src->dataFileStore))
+            *paths = g_slist_prepend(*paths, g_strdup(src->dataFileStore->path));
+
+        if (virStorageSourceIsEmpty(src) ||
+            !virStorageSourceIsLocalStorage(src)) {
+            /* Not creating device. Just continue. */
+            return 0;
+        }
+
+        if (virDevMapperGetTargets(src->path, &targetPaths) < 0 &&
+            errno != ENOSYS) {
+            virReportSystemError(errno,
+                                 _("Unable to get devmapper targets for %1$s"),
+                                 src->path);
+            return -1;
+        }
+
+        if (targetPaths)
+            *paths = g_slist_concat(g_slist_reverse(targetPaths), *paths);
+
+        *paths = g_slist_prepend(*paths, g_strdup(src->path));
+    }
+
+    /* qemu-pr-helper might require access to /dev/mapper/control. */
+    if (src->pr)
+        *paths = g_slist_prepend(*paths, g_strdup(QEMU_DEVICE_MAPPER_CONTROL_PATH));
+
+    return 0;
+}
+
+
+static int
 qemuDomainSetupDisk(virStorageSource *src,
                     GSList **paths)
 {
@@ -274,45 +321,9 @@ qemuDomainSetupDisk(virStorageSource *src,
 
     for (next = src; virStorageSourceIsBacking(next); next = next->backingStore) {
 
-        if (next->type == VIR_STORAGE_TYPE_NVME) {
-            g_autofree char *tmpPath = NULL;
-
-            if (!(tmpPath = virPCIDeviceAddressGetIOMMUGroupDev(&next->nvme->pciAddr)))
-                return -1;
-
-            *paths = g_slist_prepend(*paths, g_steal_pointer(&tmpPath));
-            *paths = g_slist_prepend(*paths, g_strdup(QEMU_DEV_VFIO));
-        } else {
-            GSList *targetPaths = NULL;
-
-            if (next->dataFileStore &&
-                virStorageSourceIsLocalStorage(next->dataFileStore))
-                *paths = g_slist_prepend(*paths, g_strdup(next->dataFileStore->path));
-
-            if (virStorageSourceIsEmpty(next) ||
-                !virStorageSourceIsLocalStorage(next)) {
-                /* Not creating device. Just continue. */
-                continue;
-            }
-
-            if (virDevMapperGetTargets(next->path, &targetPaths) < 0 &&
-                errno != ENOSYS) {
-                virReportSystemError(errno,
-                                     _("Unable to get devmapper targets for %1$s"),
-                                     next->path);
-                return -1;
-            }
-
-            if (targetPaths)
-                *paths = g_slist_concat(g_slist_reverse(targetPaths), *paths);
-
-            *paths = g_slist_prepend(*paths, g_strdup(next->path));
-        }
+        if (qemuDomainSetupDiskOne(next, paths) < 0)
+            return -1;
     }
-
-    /* qemu-pr-helper might require access to /dev/mapper/control. */
-    if (src->pr)
-        *paths = g_slist_prepend(*paths, g_strdup(QEMU_DEVICE_MAPPER_CONTROL_PATH));
 
     return 0;
 }
