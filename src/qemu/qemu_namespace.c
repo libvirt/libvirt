@@ -277,10 +277,6 @@ qemuDomainSetupDiskOne(virStorageSource *src,
     } else {
         GSList *targetPaths = NULL;
 
-        if (src->dataFileStore &&
-            virStorageSourceIsLocalStorage(src->dataFileStore))
-            *paths = g_slist_prepend(*paths, g_strdup(src->dataFileStore->path));
-
         if (virStorageSourceIsEmpty(src) ||
             !virStorageSourceIsLocalStorage(src)) {
             /* Not creating device. Just continue. */
@@ -322,6 +318,10 @@ qemuDomainSetupDisk(virStorageSource *src,
     for (next = src; virStorageSourceIsBacking(next); next = next->backingStore) {
 
         if (qemuDomainSetupDiskOne(next, paths) < 0)
+            return -1;
+
+        if (next->dataFileStore &&
+            qemuDomainSetupDiskOne(next->dataFileStore, paths) < 0)
             return -1;
     }
 
