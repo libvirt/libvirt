@@ -111,6 +111,20 @@ nft \
 add \
 rule \
 bridge \
+libvirt_nwfilter_ethernet \
+n-vnet0-stp-xyz-in \
+accept
+nft \
+add \
+rule \
+bridge \
+libvirt_nwfilter_ethernet \
+n-vnet0-stp-xyz-out \
+accept
+nft \
+add \
+rule \
+bridge \
 libvirt_nwfilter_inet \
 postrouting \
 oif \
