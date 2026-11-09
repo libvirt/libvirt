@@ -62,6 +62,7 @@ typedef enum {
     BHYVE_CAP_MONITOR,
     BHYVE_CAP_GET_VMPID,
     BHYVE_CAP_LPC_TPM,
+    BHYVE_CAP_SUSPEND_RESUME,
 
     BHYVE_CAP_LAST,
 } virBhyveCapsFlags;

@@ -425,6 +425,9 @@ bhyveProbeCapsBhyvectl(virBitmap *caps)
     if (strstr(help, "--get-vm-pid") != NULL)
         virBhyveCapsSet(caps, BHYVE_CAP_GET_VMPID);
 
+    if (strstr(help, "--suspend=") != NULL)
+        virBhyveCapsSet(caps, BHYVE_CAP_SUSPEND_RESUME);
+
     return 0;
 }
 
