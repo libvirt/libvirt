@@ -107,6 +107,7 @@ qemuVirtioFSBuildCommandLine(virQEMUDriverConfig *cfg,
                              int *fd)
 {
     g_autoptr(virCommand) cmd = NULL;
+    qemuDomainDeviceXmlNsDef *nsdef = fs->namespaceData;
     g_auto(virBuffer) opts = VIR_BUFFER_INITIALIZER;
     size_t i = 4;
 
@@ -207,6 +208,12 @@ qemuVirtioFSBuildCommandLine(virQEMUDriverConfig *cfg,
 
     if (fs->readonly)
         virCommandAddArg(cmd, "--readonly");
+
+    if (nsdef && nsdef->args) {
+        size_t len = g_strv_length(nsdef->args);
+        for (i = 0; i < len; i++)
+            virCommandAddArg(cmd, nsdef->args[i]);
+    }
 
     return g_steal_pointer(&cmd);
 }

@@ -6,4 +6,5 @@
 --xattr \
 --thread-pool-size=16 \
 --uid-map=:0:100000:65535: \
---gid-map=:0:100000:65535:
+--gid-map=:0:100000:65535: \
+--help
