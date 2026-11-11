@@ -16,11 +16,11 @@
 {
   "return": {
     "qemu": {
-      "micro": 50,
-      "minor": 1,
+      "micro": 0,
+      "minor": 2,
       "major": 11
     },
-    "package": "v11.1.0-3637-gf29ccc287a"
+    "package": "v11.2.0"
   },
   "id": "libvirt-2"
 }
@@ -7118,7 +7118,10 @@
           "type": "bool"
         }
       ],
-      "meta-type": "object"
+      "meta-type": "object",
+      "features": [
+        "dynamic-auto-read-only"
+      ]
     },
     {
       "name": "313",
@@ -19173,9 +19176,6 @@
       "name": "921",
       "members": [
         {
-          "name": "unavailable"
-        },
-        {
           "name": "disabled"
         },
         {
@@ -19184,7 +19184,6 @@
       ],
       "meta-type": "enum",
       "values": [
-        "unavailable",
         "disabled",
         "enabled"
       ]
@@ -19238,7 +19237,10 @@
         {
           "name": "ignore-unavailable",
           "default": null,
-          "type": "bool"
+          "type": "bool",
+          "features": [
+            "deprecated"
+          ]
         }
       ],
       "meta-type": "object"
@@ -21034,10 +21036,7 @@
           "type": "bool"
         }
       ],
-      "meta-type": "object",
-      "features": [
-        "confidential-guest-reset"
-      ]
+      "meta-type": "object"
     },
     {
       "name": "1018",
@@ -21092,7 +21091,10 @@
           "type": "34"
         }
       ],
-      "meta-type": "object"
+      "meta-type": "object",
+      "features": [
+        "confidential-guest-reset"
+      ]
     },
     {
       "name": "1019",
@@ -21167,7 +21169,10 @@
           "type": "int"
         }
       ],
-      "meta-type": "object"
+      "meta-type": "object",
+      "features": [
+        "confidential-guest-reset"
+      ]
     },
     {
       "name": "1020",
@@ -28690,7 +28695,8 @@
   "return": [
     {
       "name": "usb-redir",
-      "parent": "usb-device"
+      "parent": "usb-device",
+      "secure": true
     },
     {
       "name": "Haswell-v1-x86_64-cpu",
@@ -28698,11 +28704,13 @@
     },
     {
       "name": "vhost-user-vsock-device",
-      "parent": "vhost-vsock-common"
+      "parent": "vhost-vsock-common",
+      "secure": true
     },
     {
       "name": "pcie-pci-bridge",
-      "parent": "base-pci-bridge"
+      "parent": "base-pci-bridge",
+      "secure": true
     },
     {
       "name": "Westmere-IBRS-x86_64-cpu",
@@ -28710,7 +28718,8 @@
     },
     {
       "name": "acpi-erst",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "ClearwaterForest-v1-x86_64-cpu",
@@ -28760,7 +28769,8 @@
     },
     {
       "name": "vhost-user-spi-pci",
-      "parent": "vhost-user-spi-pci-base"
+      "parent": "vhost-user-spi-pci-base",
+      "secure": true
     },
     {
       "name": "chardev-stdio",
@@ -28788,11 +28798,13 @@
     },
     {
       "name": "secondary-vga",
-      "parent": "pci-vga"
+      "parent": "pci-vga",
+      "secure": true
     },
     {
       "name": "virtio-blk-pci-transitional",
-      "parent": "virtio-blk-pci-base"
+      "parent": "virtio-blk-pci-base",
+      "secure": true
     },
     {
       "name": "sev-guest",
@@ -28800,19 +28812,23 @@
     },
     {
       "name": "rtl8139",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "virtio-rng-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "pci-bridge",
-      "parent": "base-pci-bridge"
+      "parent": "base-pci-bridge",
+      "secure": true
     },
     {
       "name": "tpm-crb",
-      "parent": "device"
+      "parent": "device",
+      "secure": true
     },
     {
       "name": "cxl-rp",
@@ -28832,11 +28848,13 @@
     },
     {
       "name": "vhost-user-input-pci",
-      "parent": "vhost-user-input-pci-base-type"
+      "parent": "vhost-user-input-pci-base-type",
+      "secure": true
     },
     {
       "name": "virtio-gpu-pci",
-      "parent": "virtio-gpu-pci-base-type"
+      "parent": "virtio-gpu-pci-base-type",
+      "secure": true
     },
     {
       "name": "vmware-svga",
@@ -28844,11 +28862,13 @@
     },
     {
       "name": "virtio-mmio-bus",
-      "parent": "virtio-bus"
+      "parent": "virtio-bus",
+      "secure": true
     },
     {
       "name": "i8042-mmio",
-      "parent": "sys-bus-device"
+      "parent": "sys-bus-device",
+      "secure": true
     },
     {
       "name": "vfio-iommu-user",
@@ -28860,7 +28880,8 @@
     },
     {
       "name": "serial",
-      "parent": "device"
+      "parent": "device",
+      "secure": true
     },
     {
       "name": "ich9-usb-uhci4",
@@ -28877,7 +28898,8 @@
     },
     {
       "name": "usb-hub",
-      "parent": "usb-device"
+      "parent": "usb-device",
+      "secure": true
     },
     {
       "name": "pc-i440fx-9.2-machine",
@@ -28890,11 +28912,13 @@
     },
     {
       "name": "virtio-blk-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "vfio-user-pci",
-      "parent": "vfio-pci-device"
+      "parent": "vfio-pci-device",
+      "secure": true
     },
     {
       "name": "ich9-usb-uhci3",
@@ -28922,7 +28946,8 @@
     },
     {
       "name": "virtio-rtc-pci",
-      "parent": "virtio-rtc-pci-base"
+      "parent": "virtio-rtc-pci-base",
+      "secure": true
     },
     {
       "name": "chardev-wctablet",
@@ -28955,7 +28980,8 @@
     },
     {
       "name": "virtio-serial-pci-transitional",
-      "parent": "virtio-serial-pci-base"
+      "parent": "virtio-serial-pci-base",
+      "secure": true
     },
     {
       "name": "qtest-accel",
@@ -28971,11 +28997,13 @@
     },
     {
       "name": "vhost-user-vsock-pci",
-      "parent": "vhost-user-vsock-pci-base"
+      "parent": "vhost-user-vsock-pci-base",
+      "secure": true
     },
     {
       "name": "scsi-generic",
-      "parent": "scsi-device"
+      "parent": "scsi-device",
+      "secure": true
     },
     {
       "name": "ich9-usb-uhci1",
@@ -28991,7 +29019,8 @@
     },
     {
       "name": "kvmclock",
-      "parent": "sys-bus-device"
+      "parent": "sys-bus-device",
+      "secure": true
     },
     {
       "name": "pc-i440fx-8.2-machine",
@@ -29000,11 +29029,13 @@
     },
     {
       "name": "vhost-user-snd-pci",
-      "parent": "vhost-user-snd-pci-base"
+      "parent": "vhost-user-snd-pci-base",
+      "secure": true
     },
     {
       "name": "x3130-upstream",
-      "parent": "pcie-port"
+      "parent": "pcie-port",
+      "secure": true
     },
     {
       "name": "memory-backend-ram",
@@ -29012,11 +29043,13 @@
     },
     {
       "name": "PCIE",
-      "parent": "PCI"
+      "parent": "PCI",
+      "secure": true
     },
     {
       "name": "e1000e",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "n270-x86_64-cpu",
@@ -29024,7 +29057,8 @@
     },
     {
       "name": "pxb-host",
-      "parent": "pci-host-bridge"
+      "parent": "pci-host-bridge",
+      "secure": true
     },
     {
       "name": "SierraForest-x86_64-cpu",
@@ -29057,7 +29091,8 @@
     },
     {
       "name": "virtio-serial-bus",
-      "parent": "bus"
+      "parent": "bus",
+      "secure": true
     },
     {
       "name": "ufs-bus",
@@ -29065,7 +29100,8 @@
     },
     {
       "name": "ps2-mouse",
-      "parent": "ps2-device"
+      "parent": "ps2-device",
+      "secure": true
     },
     {
       "name": "xen-xenstore",
@@ -29077,7 +29113,8 @@
     },
     {
       "name": "piix3-ide",
-      "parent": "pci-ide"
+      "parent": "pci-ide",
+      "secure": true
     },
     {
       "name": "filter-rewriter",
@@ -29094,7 +29131,8 @@
     },
     {
       "name": "vhost-scsi-pci",
-      "parent": "vhost-scsi-pci-base"
+      "parent": "vhost-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "isa-ipmi-bt",
@@ -29118,7 +29156,8 @@
     },
     {
       "name": "xio3130-downstream",
-      "parent": "pcie-slot"
+      "parent": "pcie-slot",
+      "secure": true
     },
     {
       "name": "ufs",
@@ -29126,7 +29165,8 @@
     },
     {
       "name": "vhost-user-vsock-pci-non-transitional",
-      "parent": "vhost-user-vsock-pci-base"
+      "parent": "vhost-user-vsock-pci-base",
+      "secure": true
     },
     {
       "name": "microvm-machine",
@@ -29135,7 +29175,8 @@
     },
     {
       "name": "PCI",
-      "parent": "bus"
+      "parent": "bus",
+      "secure": true
     },
     {
       "name": "sdhci-bus",
@@ -29160,15 +29201,18 @@
     },
     {
       "name": "vhost-user-i2c-device",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "virtio-9p-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "virtio-scsi-pci",
-      "parent": "virtio-scsi-pci-base"
+      "parent": "virtio-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "ipmi-bmc-extern",
@@ -29217,7 +29261,8 @@
     },
     {
       "name": "vhost-vsock-pci-non-transitional",
-      "parent": "vhost-vsock-pci-base"
+      "parent": "vhost-vsock-pci-base",
+      "secure": true
     },
     {
       "name": "isa-debug-exit",
@@ -29229,7 +29274,8 @@
     },
     {
       "name": "vfio-pci-nohotplug",
-      "parent": "vfio-pci"
+      "parent": "vfio-pci",
+      "secure": true
     },
     {
       "name": "memory-region",
@@ -29265,19 +29311,23 @@
     },
     {
       "name": "virtio-9p-pci-transitional",
-      "parent": "virtio-9p-pci-base"
+      "parent": "virtio-9p-pci-base",
+      "secure": true
     },
     {
       "name": "nvdimm",
-      "parent": "pc-dimm"
+      "parent": "pc-dimm",
+      "secure": true
     },
     {
       "name": "mch",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "virtio-input-host-pci",
-      "parent": "virtio-input-host-pci-base-type"
+      "parent": "virtio-input-host-pci-base-type",
+      "secure": true
     },
     {
       "name": "Opteron_G1-x86_64-cpu",
@@ -29289,7 +29339,8 @@
     },
     {
       "name": "virtio-mem",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "Haswell-IBRS-x86_64-cpu",
@@ -29309,7 +29360,8 @@
     },
     {
       "name": "vmmouse",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "EPYC-Genoa-v3-x86_64-cpu",
@@ -29325,7 +29377,8 @@
     },
     {
       "name": "xen-backend",
-      "parent": "dynamic-sysbus-device"
+      "parent": "dynamic-sysbus-device",
+      "secure": true
     },
     {
       "name": "pc-q35-9.2-machine",
@@ -29334,11 +29387,13 @@
     },
     {
       "name": "pxb-pcie",
-      "parent": "pxb"
+      "parent": "pxb",
+      "secure": true
     },
     {
       "name": "virtio-scsi-device",
-      "parent": "virtio-scsi-common"
+      "parent": "virtio-scsi-common",
+      "secure": true
     },
     {
       "name": "input-barrier",
@@ -29346,11 +29401,13 @@
     },
     {
       "name": "vhost-user-i2c-pci",
-      "parent": "vhost-user-i2c-pci-base"
+      "parent": "vhost-user-i2c-pci-base",
+      "secure": true
     },
     {
       "name": "sysbus-xhci",
-      "parent": "sys-bus-device"
+      "parent": "sys-bus-device",
+      "secure": true
     },
     {
       "name": "pc-i440fx-10.0-machine",
@@ -29359,7 +29416,8 @@
     },
     {
       "name": "vhost-user-test-device-pci",
-      "parent": "vhost-user-test-device-pci-base"
+      "parent": "vhost-user-test-device-pci-base",
+      "secure": true
     },
     {
       "name": "chardev-memory",
@@ -29367,7 +29425,8 @@
     },
     {
       "name": "vhost-user-scsi-pci-non-transitional",
-      "parent": "vhost-user-scsi-pci-base"
+      "parent": "vhost-user-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "i82557a",
@@ -29379,7 +29438,8 @@
     },
     {
       "name": "virtio-scsi-pci-non-transitional",
-      "parent": "virtio-scsi-pci-base"
+      "parent": "virtio-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "migration",
@@ -29391,7 +29451,8 @@
     },
     {
       "name": "ps2-kbd",
-      "parent": "ps2-device"
+      "parent": "ps2-device",
+      "secure": true
     },
     {
       "name": "EPYC-Rome-v1-x86_64-cpu",
@@ -29399,7 +29460,8 @@
     },
     {
       "name": "virtio-mouse-pci",
-      "parent": "virtio-mouse-pci-base-type"
+      "parent": "virtio-mouse-pci-base-type",
+      "secure": true
     },
     {
       "name": "cxl-switch-mailbox-cci",
@@ -29431,7 +29493,8 @@
     },
     {
       "name": "vhost-user-vga",
-      "parent": "vhost-user-vga-base-type"
+      "parent": "vhost-user-vga-base-type",
+      "secure": true
     },
     {
       "name": "Opteron_G2-v1-x86_64-cpu",
@@ -29464,7 +29527,8 @@
     },
     {
       "name": "amd-iommu",
-      "parent": "x86-iommu"
+      "parent": "x86-iommu",
+      "secure": true
     },
     {
       "name": "Nehalem-v2-x86_64-cpu",
@@ -29472,15 +29536,18 @@
     },
     {
       "name": "ib700",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "xen-console",
-      "parent": "xen-device"
+      "parent": "xen-device",
+      "secure": true
     },
     {
       "name": "virtio-9p-pci-non-transitional",
-      "parent": "virtio-9p-pci-base"
+      "parent": "virtio-9p-pci-base",
+      "secure": true
     },
     {
       "name": "isa-pcspk",
@@ -29492,11 +29559,13 @@
     },
     {
       "name": "xen-disk",
-      "parent": "xen-block"
+      "parent": "xen-block",
+      "secure": true
     },
     {
       "name": "vhost-vsock-device",
-      "parent": "vhost-vsock-common"
+      "parent": "vhost-vsock-common",
+      "secure": true
     },
     {
       "name": "ide-cf",
@@ -29520,11 +29589,13 @@
     },
     {
       "name": "vhost-scsi",
-      "parent": "vhost-scsi-common"
+      "parent": "vhost-scsi-common",
+      "secure": true
     },
     {
       "name": "usb-tablet",
-      "parent": "usb-hid"
+      "parent": "usb-hid",
+      "secure": true
     },
     {
       "name": "isabus-bridge",
@@ -29540,7 +29611,8 @@
     },
     {
       "name": "virtio-blk-pci-non-transitional",
-      "parent": "virtio-blk-pci-base"
+      "parent": "virtio-blk-pci-base",
+      "secure": true
     },
     {
       "name": "esp",
@@ -29560,7 +29632,8 @@
     },
     {
       "name": "ide-cd",
-      "parent": "ide-device"
+      "parent": "ide-device",
+      "secure": true
     },
     {
       "name": "EPYC-v1-x86_64-cpu",
@@ -29568,7 +29641,8 @@
     },
     {
       "name": "vhost-user-rtc-pci",
-      "parent": "vhost-user-rtc-pci-base"
+      "parent": "vhost-user-rtc-pci-base",
+      "secure": true
     },
     {
       "name": "tcg-accel",
@@ -29580,7 +29654,8 @@
     },
     {
       "name": "virtio-balloon-pci",
-      "parent": "virtio-balloon-pci-base"
+      "parent": "virtio-balloon-pci-base",
+      "secure": true
     },
     {
       "name": "pc-i440fx-11.0-machine",
@@ -29593,11 +29668,13 @@
     },
     {
       "name": "e1000",
-      "parent": "e1000-base"
+      "parent": "e1000-base",
+      "secure": true
     },
     {
       "name": "piix4-ide",
-      "parent": "pci-ide"
+      "parent": "pci-ide",
+      "secure": true
     },
     {
       "name": "pc-i440fx-9.0-machine",
@@ -29614,7 +29691,8 @@
     },
     {
       "name": "pcie-upstream-port",
-      "parent": "pcie-port"
+      "parent": "pcie-port",
+      "secure": true
     },
     {
       "name": "i82551",
@@ -29663,7 +29741,8 @@
     },
     {
       "name": "nec-usb-xhci",
-      "parent": "pci-xhci"
+      "parent": "pci-xhci",
+      "secure": true
     },
     {
       "name": "kvm64-x86_64-cpu",
@@ -29688,7 +29767,8 @@
     },
     {
       "name": "virtio-sound-pci",
-      "parent": "virtio-sound-pci-base-type"
+      "parent": "virtio-sound-pci-base-type",
+      "secure": true
     },
     {
       "name": "memory-backend-memfd",
@@ -29708,7 +29788,8 @@
     },
     {
       "name": "vhost-user-gpu-pci",
-      "parent": "vhost-user-gpu-pci-base-type"
+      "parent": "vhost-user-gpu-pci-base-type",
+      "secure": true
     },
     {
       "name": "iothread",
@@ -29724,7 +29805,8 @@
     },
     {
       "name": "xen-bridge",
-      "parent": "sys-bus-device"
+      "parent": "sys-bus-device",
+      "secure": true
     },
     {
       "name": "Denverton-v2-x86_64-cpu",
@@ -29757,7 +29839,8 @@
     },
     {
       "name": "xen-net-device",
-      "parent": "xen-device"
+      "parent": "xen-device",
+      "secure": true
     },
     {
       "name": "ati-vga",
@@ -29769,11 +29852,13 @@
     },
     {
       "name": "isa-serial",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "virtio-serial-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "x-remote-object",
@@ -29825,11 +29910,13 @@
     },
     {
       "name": "virtio-rng-pci-non-transitional",
-      "parent": "virtio-rng-pci-base"
+      "parent": "virtio-rng-pci-base",
+      "secure": true
     },
     {
       "name": "virtio-serial-pci",
-      "parent": "virtio-serial-pci-base"
+      "parent": "virtio-serial-pci-base",
+      "secure": true
     },
     {
       "name": "Cooperlake-v2-x86_64-cpu",
@@ -29845,11 +29932,13 @@
     },
     {
       "name": "xen-cdrom",
-      "parent": "xen-block"
+      "parent": "xen-block",
+      "secure": true
     },
     {
       "name": "vmport",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "nitro-accel",
@@ -29858,7 +29947,8 @@
     },
     {
       "name": "scsi-cd",
-      "parent": "scsi-disk-base"
+      "parent": "scsi-disk-base",
+      "secure": true
     },
     {
       "name": "pc-q35-7.0-machine",
@@ -29867,11 +29957,13 @@
     },
     {
       "name": "gpex-root",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "vhost-user-blk-pci-non-transitional",
-      "parent": "vhost-user-blk-pci-base"
+      "parent": "vhost-user-blk-pci-base",
+      "secure": true
     },
     {
       "name": "isa-ide",
@@ -29887,11 +29979,13 @@
     },
     {
       "name": "virtio-serial-pci-non-transitional",
-      "parent": "virtio-serial-pci-base"
+      "parent": "virtio-serial-pci-base",
+      "secure": true
     },
     {
       "name": "e1000-82545em",
-      "parent": "e1000-base"
+      "parent": "e1000-base",
+      "secure": true
     },
     {
       "name": "virtio-gpu-virgl-hostmem-region",
@@ -29903,7 +29997,8 @@
     },
     {
       "name": "pxb-pcie-bus",
-      "parent": "PCIE"
+      "parent": "PCIE",
+      "secure": true
     },
     {
       "name": "DiamondRapids-v1-x86_64-cpu",
@@ -29911,7 +30006,8 @@
     },
     {
       "name": "vhost-user-scsi",
-      "parent": "vhost-scsi-common"
+      "parent": "vhost-scsi-common",
+      "secure": true
     },
     {
       "name": "sdhci-pci",
@@ -29927,7 +30023,8 @@
     },
     {
       "name": "virtio-rng-pci-transitional",
-      "parent": "virtio-rng-pci-base"
+      "parent": "virtio-rng-pci-base",
+      "secure": true
     },
     {
       "name": "EPYC-x86_64-cpu",
@@ -29935,11 +30032,13 @@
     },
     {
       "name": "vhost-vdpa-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "usb-bot",
-      "parent": "usb-storage-dev"
+      "parent": "usb-storage-dev",
+      "secure": true
     },
     {
       "name": "virtio-gpu-gl-pci",
@@ -29955,7 +30054,8 @@
     },
     {
       "name": "VGA",
-      "parent": "pci-vga"
+      "parent": "pci-vga",
+      "secure": true
     },
     {
       "name": "qio-channel-buffer",
@@ -29963,7 +30063,8 @@
     },
     {
       "name": "xen-bus",
-      "parent": "bus"
+      "parent": "bus",
+      "secure": true
     },
     {
       "name": "hv-balloon",
@@ -29971,7 +30072,8 @@
     },
     {
       "name": "i440FX",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "DiamondRapids-x86_64-cpu",
@@ -29983,7 +30085,8 @@
     },
     {
       "name": "uefi-vars-x64",
-      "parent": "uefi-vars-sysbus"
+      "parent": "uefi-vars-sysbus",
+      "secure": true
     },
     {
       "name": "Penryn-v1-x86_64-cpu",
@@ -30000,7 +30103,8 @@
     },
     {
       "name": "ccid-card-passthru",
-      "parent": "ccid-card"
+      "parent": "ccid-card",
+      "secure": true
     },
     {
       "name": "pc-q35-9.0-machine",
@@ -30025,7 +30129,8 @@
     },
     {
       "name": "vhost-user-fs-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "Cascadelake-Server-v6-x86_64-cpu",
@@ -30061,7 +30166,8 @@
     },
     {
       "name": "virtio-tablet-device",
-      "parent": "virtio-input-hid-device"
+      "parent": "virtio-input-hid-device",
+      "secure": true
     },
     {
       "name": "EPYC-v5-x86_64-cpu",
@@ -30129,7 +30235,8 @@
     },
     {
       "name": "vhost-user-test-device",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "ivshmem-plain",
@@ -30137,11 +30244,13 @@
     },
     {
       "name": "virtio-keyboard-pci",
-      "parent": "virtio-keyboard-pci-base-type"
+      "parent": "virtio-keyboard-pci-base-type",
+      "secure": true
     },
     {
       "name": "pcie-downstream-port",
-      "parent": "pcie-slot"
+      "parent": "pcie-slot",
+      "secure": true
     },
     {
       "name": "pcnet",
@@ -30165,7 +30274,8 @@
     },
     {
       "name": "AMDVI-PCI",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "SapphireRapids-v6-x86_64-cpu",
@@ -30186,7 +30296,8 @@
     },
     {
       "name": "virtserialport",
-      "parent": "virtio-serial-port"
+      "parent": "virtio-serial-port",
+      "secure": true
     },
     {
       "name": "ipoctal232",
@@ -30194,11 +30305,13 @@
     },
     {
       "name": "usb-mouse",
-      "parent": "usb-hid"
+      "parent": "usb-hid",
+      "secure": true
     },
     {
       "name": "ccid-bus",
-      "parent": "bus"
+      "parent": "bus",
+      "secure": true
     },
     {
       "name": "i82559b",
@@ -30214,7 +30327,8 @@
     },
     {
       "name": "ide-hd",
-      "parent": "ide-device"
+      "parent": "ide-device",
+      "secure": true
     },
     {
       "name": "tls-creds-x509",
@@ -30230,7 +30344,8 @@
     },
     {
       "name": "vhost-user-scsi-pci",
-      "parent": "vhost-user-scsi-pci-base"
+      "parent": "vhost-user-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "emmc",
@@ -30262,11 +30377,13 @@
     },
     {
       "name": "virtio-blk-pci",
-      "parent": "virtio-blk-pci-base"
+      "parent": "virtio-blk-pci-base",
+      "secure": true
     },
     {
       "name": "e1000-82544gc",
-      "parent": "e1000-base"
+      "parent": "e1000-base",
+      "secure": true
     },
     {
       "name": "tdx-guest",
@@ -30278,7 +30395,8 @@
     },
     {
       "name": "usb-ccid",
-      "parent": "usb-device"
+      "parent": "usb-device",
+      "secure": true
     },
     {
       "name": "qemu-fixed-text-console",
@@ -30286,11 +30404,13 @@
     },
     {
       "name": "host-iommu-device-iommufd-vfio",
-      "parent": "host-iommu-device-iommufd"
+      "parent": "host-iommu-device-iommufd",
+      "secure": true
     },
     {
       "name": "vhost-user-rtc",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "x-remote-iommu",
@@ -30322,7 +30442,8 @@
     },
     {
       "name": "uefi-vars-sysbus",
-      "parent": "sys-bus-device"
+      "parent": "sys-bus-device",
+      "secure": true
     },
     {
       "name": "monitor-qmp",
@@ -30330,19 +30451,23 @@
     },
     {
       "name": "virtio-multitouch-device",
-      "parent": "virtio-input-hid-device"
+      "parent": "virtio-input-hid-device",
+      "secure": true
     },
     {
       "name": "bochs-display",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "mc146818rtc",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "vfio-pci",
-      "parent": "vfio-pci-device"
+      "parent": "vfio-pci-device",
+      "secure": true
     },
     {
       "name": "Broadwell-IBRS-x86_64-cpu",
@@ -30374,7 +30499,8 @@
     },
     {
       "name": "vfio-iommu-iommufd",
-      "parent": "vfio-iommu"
+      "parent": "vfio-iommu",
+      "secure": true
     },
     {
       "name": "ClearwaterForest-v2-x86_64-cpu",
@@ -30387,7 +30513,8 @@
     },
     {
       "name": "virtio-iommu-pci",
-      "parent": "virtio-iommu-pci-base-type"
+      "parent": "virtio-iommu-pci-base-type",
+      "secure": true
     },
     {
       "name": "SapphireRapids-v8-x86_64-cpu",
@@ -30395,7 +30522,8 @@
     },
     {
       "name": "vmcoreinfo",
-      "parent": "device"
+      "parent": "device",
+      "secure": true
     },
     {
       "name": "tpci200",
@@ -30455,7 +30583,8 @@
     },
     {
       "name": "vhost-vdpa-device-pci-non-transitional",
-      "parent": "vhost-vdpa-device-pci-base"
+      "parent": "vhost-vdpa-device-pci-base",
+      "secure": true
     },
     {
       "name": "secret",
@@ -30471,7 +30600,8 @@
     },
     {
       "name": "pxb",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "AC97",
@@ -30479,11 +30609,13 @@
     },
     {
       "name": "vmgenid",
-      "parent": "device"
+      "parent": "device",
+      "secure": true
     },
     {
       "name": "ccid-card-emulated",
-      "parent": "ccid-card"
+      "parent": "ccid-card",
+      "secure": true
     },
     {
       "name": "Skylake-Server-IBRS-x86_64-cpu",
@@ -30491,7 +30623,8 @@
     },
     {
       "name": "virtio-multitouch-pci",
-      "parent": "virtio-multitouch-pci-base-type"
+      "parent": "virtio-multitouch-pci-base-type",
+      "secure": true
     },
     {
       "name": "nvme-bus",
@@ -30499,11 +30632,13 @@
     },
     {
       "name": "xen-sysbus",
-      "parent": "bus"
+      "parent": "bus",
+      "secure": true
     },
     {
       "name": "virtio-net-pci-non-transitional",
-      "parent": "virtio-net-pci-base"
+      "parent": "virtio-net-pci-base",
+      "secure": true
     },
     {
       "name": "cs4231a",
@@ -30516,11 +30651,13 @@
     },
     {
       "name": "scsi-hd",
-      "parent": "scsi-disk-base"
+      "parent": "scsi-disk-base",
+      "secure": true
     },
     {
       "name": "usb-kbd",
-      "parent": "usb-hid"
+      "parent": "usb-hid",
+      "secure": true
     },
     {
       "name": "isa-fdc",
@@ -30528,7 +30665,8 @@
     },
     {
       "name": "base-xhci",
-      "parent": "device"
+      "parent": "device",
+      "secure": true
     },
     {
       "name": "usb-mtp",
@@ -30540,7 +30678,8 @@
     },
     {
       "name": "virtio-net-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "input-linux",
@@ -30552,7 +30691,8 @@
     },
     {
       "name": "ioh3420",
-      "parent": "pcie-root-port-base"
+      "parent": "pcie-root-port-base",
+      "secure": true
     },
     {
       "name": "Skylake-Client-v1-x86_64-cpu",
@@ -30568,7 +30708,8 @@
     },
     {
       "name": "vhost-user-rng",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "s3c-sdhci",
@@ -30584,15 +30725,18 @@
     },
     {
       "name": "virtio-pmem",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "tpm-tis",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "virtconsole",
-      "parent": "virtserialport"
+      "parent": "virtserialport",
+      "secure": true
     },
     {
       "name": "x-pci-proxy-dev",
@@ -30600,7 +30744,8 @@
     },
     {
       "name": "virtio-mouse-device",
-      "parent": "virtio-input-hid-device"
+      "parent": "virtio-input-hid-device",
+      "secure": true
     },
     {
       "name": "lsi53c810",
@@ -30624,7 +30769,8 @@
     },
     {
       "name": "virtio-rng-pci",
-      "parent": "virtio-rng-pci-base"
+      "parent": "virtio-rng-pci-base",
+      "secure": true
     },
     {
       "name": "pc-i440fx-7.1-machine",
@@ -30633,7 +30779,8 @@
     },
     {
       "name": "vhost-vdpa-device-pci-transitional",
-      "parent": "vhost-vdpa-device-pci-base"
+      "parent": "vhost-vdpa-device-pci-base",
+      "secure": true
     },
     {
       "name": "chardev-gdb",
@@ -30641,15 +30788,18 @@
     },
     {
       "name": "vhost-user-gpio-device",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "virtio-scsi-pci-transitional",
-      "parent": "virtio-scsi-pci-base"
+      "parent": "virtio-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "gpex-pcihost",
-      "parent": "pcie-host-bridge"
+      "parent": "pcie-host-bridge",
+      "secure": true
     },
     {
       "name": "iommufd",
@@ -30682,7 +30832,8 @@
     },
     {
       "name": "vhost-user-input",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "xen-overlay",
@@ -30694,7 +30845,8 @@
     },
     {
       "name": "ich9-intel-hda",
-      "parent": "intel-hda-generic"
+      "parent": "intel-hda-generic",
+      "secure": true
     },
     {
       "name": "secret_keyring",
@@ -30714,7 +30866,8 @@
     },
     {
       "name": "virtio-9p-pci",
-      "parent": "virtio-9p-pci-base"
+      "parent": "virtio-9p-pci-base",
+      "secure": true
     },
     {
       "name": "ISA",
@@ -30734,11 +30887,13 @@
     },
     {
       "name": "vhost-vsock-pci",
-      "parent": "vhost-vsock-pci-base"
+      "parent": "vhost-vsock-pci-base",
+      "secure": true
     },
     {
       "name": "virtio-sound-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "pc-i440fx-11.1-machine",
@@ -30747,7 +30902,8 @@
     },
     {
       "name": "pc-dimm",
-      "parent": "device"
+      "parent": "device",
+      "secure": true
     },
     {
       "name": "pxb-cxl-bus",
@@ -30760,7 +30916,8 @@
     },
     {
       "name": "virtio-net-pci-transitional",
-      "parent": "virtio-net-pci-base"
+      "parent": "virtio-net-pci-base",
+      "secure": true
     },
     {
       "name": "irq",
@@ -30768,7 +30925,8 @@
     },
     {
       "name": "virtio-balloon-pci-non-transitional",
-      "parent": "virtio-balloon-pci-base"
+      "parent": "virtio-balloon-pci-base",
+      "secure": true
     },
     {
       "name": "ipmi-bmc-sim",
@@ -30801,7 +30959,8 @@
     },
     {
       "name": "vhost-user-blk-pci-transitional",
-      "parent": "vhost-user-blk-pci-base"
+      "parent": "vhost-user-blk-pci-base",
+      "secure": true
     },
     {
       "name": "SapphireRapids-v1-x86_64-cpu",
@@ -30809,7 +30968,8 @@
     },
     {
       "name": "usb-storage",
-      "parent": "usb-storage-dev"
+      "parent": "usb-storage-dev",
+      "secure": true
     },
     {
       "name": "chardev-msmouse",
@@ -30826,7 +30986,8 @@
     },
     {
       "name": "vhost-scsi-pci-transitional",
-      "parent": "vhost-scsi-pci-base"
+      "parent": "vhost-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "isa-i8259",
@@ -30850,11 +31011,13 @@
     },
     {
       "name": "virtio-mmio",
-      "parent": "sys-bus-device"
+      "parent": "sys-bus-device",
+      "secure": true
     },
     {
       "name": "pxb-bus",
-      "parent": "PCI"
+      "parent": "PCI",
+      "secure": true
     },
     {
       "name": "Broadwell-v1-x86_64-cpu",
@@ -30871,7 +31034,8 @@
     },
     {
       "name": "qemu-xhci",
-      "parent": "pci-xhci"
+      "parent": "pci-xhci",
+      "secure": true
     },
     {
       "name": "n270-v1-x86_64-cpu",
@@ -30879,7 +31043,8 @@
     },
     {
       "name": "pvpanic",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "rng-random",
@@ -30908,7 +31073,8 @@
     },
     {
       "name": "intel-iommu",
-      "parent": "x86-iommu"
+      "parent": "x86-iommu",
+      "secure": true
     },
     {
       "name": "Opteron_G2-x86_64-cpu",
@@ -30924,7 +31090,8 @@
     },
     {
       "name": "vhost-user-blk-pci",
-      "parent": "vhost-user-blk-pci-base"
+      "parent": "vhost-user-blk-pci-base",
+      "secure": true
     },
     {
       "name": "authz-simple",
@@ -30940,7 +31107,8 @@
     },
     {
       "name": "HDA",
-      "parent": "bus"
+      "parent": "bus",
+      "secure": true
     },
     {
       "name": "Snowridge-x86_64-cpu",
@@ -30977,7 +31145,8 @@
     },
     {
       "name": "vfio-pci-igd-lpc-bridge",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "tls-cipher-suites",
@@ -31001,7 +31170,8 @@
     },
     {
       "name": "virtio-balloon-pci-transitional",
-      "parent": "virtio-balloon-pci-base"
+      "parent": "virtio-balloon-pci-base",
+      "secure": true
     },
     {
       "name": "igb",
@@ -31021,11 +31191,13 @@
     },
     {
       "name": "virtio-keyboard-device",
-      "parent": "virtio-input-hid-device"
+      "parent": "virtio-input-hid-device",
+      "secure": true
     },
     {
       "name": "i82801b11-bridge",
-      "parent": "base-pci-bridge"
+      "parent": "base-pci-bridge",
+      "secure": true
     },
     {
       "name": "hv-syndbg",
@@ -31033,11 +31205,13 @@
     },
     {
       "name": "ramfb",
-      "parent": "dynamic-sysbus-device"
+      "parent": "dynamic-sysbus-device",
+      "secure": true
     },
     {
       "name": "hda-output",
-      "parent": "hda-audio"
+      "parent": "hda-audio",
+      "secure": true
     },
     {
       "name": "pc-q35-7.1-machine",
@@ -31046,7 +31220,8 @@
     },
     {
       "name": "virtio-input-host-device",
-      "parent": "virtio-input-device"
+      "parent": "virtio-input-device",
+      "secure": true
     },
     {
       "name": "IndustryPack",
@@ -31054,7 +31229,8 @@
     },
     {
       "name": "usb-host",
-      "parent": "usb-device"
+      "parent": "usb-device",
+      "secure": true
     },
     {
       "name": "Broadwell-v3-x86_64-cpu",
@@ -31082,7 +31258,8 @@
     },
     {
       "name": "xen-sysdev",
-      "parent": "sys-bus-device"
+      "parent": "sys-bus-device",
+      "secure": true
     },
     {
       "name": "memory-region-portio-list",
@@ -31102,7 +31279,8 @@
     },
     {
       "name": "pci-serial",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "Opteron_G4-v1-x86_64-cpu",
@@ -31115,7 +31293,8 @@
     },
     {
       "name": "vhost-scsi-pci-non-transitional",
-      "parent": "vhost-scsi-pci-base"
+      "parent": "vhost-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "Denverton-v1-x86_64-cpu",
@@ -31139,7 +31318,8 @@
     },
     {
       "name": "virtio-iommu-memory-region",
-      "parent": "iommu-memory-region"
+      "parent": "iommu-memory-region",
+      "secure": true
     },
     {
       "name": "adlib",
@@ -31151,11 +31331,13 @@
     },
     {
       "name": "vhost-user-gpio-pci",
-      "parent": "vhost-user-gpio-pci-base"
+      "parent": "vhost-user-gpio-pci-base",
+      "secure": true
     },
     {
       "name": "vhost-user-gpu",
-      "parent": "virtio-gpu-base"
+      "parent": "virtio-gpu-base",
+      "secure": true
     },
     {
       "name": "pentium-v1-x86_64-cpu",
@@ -31168,7 +31350,8 @@
     },
     {
       "name": "hda-duplex",
-      "parent": "hda-audio"
+      "parent": "hda-audio",
+      "secure": true
     },
     {
       "name": "amd-iommu-iommu-memory-region",
@@ -31180,7 +31363,8 @@
     },
     {
       "name": "pvpanic-pci",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "Cooperlake-v1-x86_64-cpu",
@@ -31200,7 +31384,8 @@
     },
     {
       "name": "virtio-balloon-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "Skylake-Server-x86_64-cpu",
@@ -31208,7 +31393,8 @@
     },
     {
       "name": "xen-platform",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "cfi.pflash01",
@@ -31224,7 +31410,8 @@
     },
     {
       "name": "vhost-user-rng-pci",
-      "parent": "vhost-user-rng-pci-base"
+      "parent": "vhost-user-rng-pci-base",
+      "secure": true
     },
     {
       "name": "isa-vga",
@@ -31256,15 +31443,18 @@
     },
     {
       "name": "i440FX-pcihost",
-      "parent": "pci-host-bridge"
+      "parent": "pci-host-bridge",
+      "secure": true
     },
     {
       "name": "virtio-iommu-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "isa-debugcon",
-      "parent": "isa-device"
+      "parent": "isa-device",
+      "secure": true
     },
     {
       "name": "tls-creds-anon",
@@ -31308,7 +31498,8 @@
     },
     {
       "name": "virtio-net-pci",
-      "parent": "virtio-net-pci-base"
+      "parent": "virtio-net-pci-base",
+      "secure": true
     },
     {
       "name": "i82558a",
@@ -31320,7 +31511,8 @@
     },
     {
       "name": "vhost-user-spi-device",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "loader",
@@ -31348,7 +31540,8 @@
     },
     {
       "name": "virtio-mem-pci",
-      "parent": "virtio-mem-pci-base"
+      "parent": "virtio-mem-pci-base",
+      "secure": true
     },
     {
       "name": "memory-backend-shm",
@@ -31364,7 +31557,8 @@
     },
     {
       "name": "virtio-pmem-pci",
-      "parent": "virtio-pmem-pci-base"
+      "parent": "virtio-pmem-pci-base",
+      "secure": true
     },
     {
       "name": "Icelake-Server-v8-x86_64-cpu",
@@ -31372,7 +31566,8 @@
     },
     {
       "name": "virtio-tablet-pci",
-      "parent": "virtio-tablet-pci-base-type"
+      "parent": "virtio-tablet-pci-base-type",
+      "secure": true
     },
     {
       "name": "dc390",
@@ -31384,7 +31579,8 @@
     },
     {
       "name": "i6300esb",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "Cascadelake-Server-v5-x86_64-cpu",
@@ -31412,7 +31608,8 @@
     },
     {
       "name": "vhost-user-snd",
-      "parent": "vhost-user-base"
+      "parent": "vhost-user-base",
+      "secure": true
     },
     {
       "name": "SapphireRapids-v5-x86_64-cpu",
@@ -31424,11 +31621,13 @@
     },
     {
       "name": "vhost-user-fs-pci",
-      "parent": "vhost-user-fs-pci-base"
+      "parent": "vhost-user-fs-pci-base",
+      "secure": true
     },
     {
       "name": "ich9-ahci",
-      "parent": "pci-device"
+      "parent": "pci-device",
+      "secure": true
     },
     {
       "name": "Westmere-x86_64-cpu",
@@ -31436,7 +31635,8 @@
     },
     {
       "name": "vhost-user-scsi-pci-transitional",
-      "parent": "vhost-user-scsi-pci-base"
+      "parent": "vhost-user-scsi-pci-base",
+      "secure": true
     },
     {
       "name": "vhost-user-media-device",
@@ -31448,7 +31648,8 @@
     },
     {
       "name": "virtio-vga",
-      "parent": "virtio-vga-base-type"
+      "parent": "virtio-vga-base-type",
+      "secure": true
     },
     {
       "name": "chardev-pipe",
@@ -31492,7 +31693,8 @@
     },
     {
       "name": "pci-bridge-seat",
-      "parent": "pci-bridge"
+      "parent": "pci-bridge",
+      "secure": true
     },
     {
       "name": "kvm32-x86_64-cpu",
@@ -31508,7 +31710,8 @@
     },
     {
       "name": "virtio-gpu-device",
-      "parent": "virtio-gpu-base"
+      "parent": "virtio-gpu-base",
+      "secure": true
     },
     {
       "name": "pc-i440fx-6.2-machine",
@@ -31517,15 +31720,18 @@
     },
     {
       "name": "vhost-user-media-pci",
-      "parent": "vhost-user-media-pci-base"
+      "parent": "vhost-user-media-pci-base",
+      "secure": true
     },
     {
       "name": "intel-hda",
-      "parent": "intel-hda-generic"
+      "parent": "intel-hda-generic",
+      "secure": true
     },
     {
       "name": "vmclock",
-      "parent": "device"
+      "parent": "device",
+      "secure": true
     },
     {
       "name": "SierraForest-v4-x86_64-cpu",
@@ -31553,15 +31759,18 @@
     },
     {
       "name": "pcie-root-port",
-      "parent": "pcie-root-port-base"
+      "parent": "pcie-root-port-base",
+      "secure": true
     },
     {
       "name": "virtio-rtc-device",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "scsi-block",
-      "parent": "scsi-disk-base"
+      "parent": "scsi-disk-base",
+      "secure": true
     },
     {
       "name": "mptsas1068",
@@ -31581,11 +31790,13 @@
     },
     {
       "name": "vhost-vdpa-device-pci",
-      "parent": "vhost-vdpa-device-pci-base"
+      "parent": "vhost-vdpa-device-pci-base",
+      "secure": true
     },
     {
       "name": "q35-pcihost",
-      "parent": "pcie-host-bridge"
+      "parent": "pcie-host-bridge",
+      "secure": true
     },
     {
       "name": "legacy-reset",
@@ -31609,7 +31820,8 @@
     },
     {
       "name": "hda-micro",
-      "parent": "hda-audio"
+      "parent": "hda-audio",
+      "secure": true
     },
     {
       "name": "ivshmem-flat",
@@ -31686,7 +31898,8 @@
     },
     {
       "name": "vhost-user-blk",
-      "parent": "virtio-device"
+      "parent": "virtio-device",
+      "secure": true
     },
     {
       "name": "nvme-subsys",
@@ -31831,20 +32044,6 @@
     },
     {
       "default-value": false,
-      "name": "ats",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": true,
-      "name": "x-pcie-flr-init",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": false,
       "name": "aer",
       "description": "on/off",
       "type": "bool",
@@ -31859,14 +32058,14 @@
     },
     {
       "default-value": false,
-      "name": "page-per-vq",
+      "name": "x-pcie-pm-no-soft-reset",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
     },
     {
       "default-value": false,
-      "name": "x-pcie-pm-no-soft-reset",
+      "name": "page-per-vq",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -31881,6 +32080,13 @@
     {
       "default-value": false,
       "name": "modern-pio-notify",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
+    },
+    {
+      "default-value": false,
+      "name": "ats",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -31991,7 +32197,8 @@
     },
     {
       "name": "iothread",
-      "type": "link<iothread>"
+      "type": "link<iothread>",
+      "qapi-type": "str"
     },
     {
       "default-value": 0,
@@ -32019,7 +32226,8 @@
     },
     {
       "name": "virtio-backend",
-      "type": "child<virtio-blk-device>"
+      "type": "child<virtio-blk-device>",
+      "qapi-type": "str"
     },
     {
       "default-value": 0,
@@ -32336,20 +32544,6 @@
     },
     {
       "default-value": false,
-      "name": "ats",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": true,
-      "name": "x-pcie-flr-init",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": false,
       "name": "aer",
       "description": "on/off",
       "type": "bool",
@@ -32364,14 +32558,14 @@
     },
     {
       "default-value": false,
-      "name": "page-per-vq",
+      "name": "x-pcie-pm-no-soft-reset",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
     },
     {
       "default-value": false,
-      "name": "x-pcie-pm-no-soft-reset",
+      "name": "page-per-vq",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -32386,6 +32580,13 @@
     {
       "default-value": false,
       "name": "modern-pio-notify",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
+    },
+    {
+      "default-value": false,
+      "name": "ats",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -32459,7 +32660,8 @@
     },
     {
       "name": "virtio-backend",
-      "type": "child<virtio-net-device>"
+      "type": "child<virtio-net-device>",
+      "qapi-type": "str"
     },
     {
       "default-value": false,
@@ -32969,20 +33171,6 @@
     },
     {
       "default-value": false,
-      "name": "ats",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": true,
-      "name": "x-pcie-flr-init",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": false,
       "name": "aer",
       "description": "on/off",
       "type": "bool",
@@ -32997,14 +33185,14 @@
     },
     {
       "default-value": false,
-      "name": "page-per-vq",
+      "name": "x-pcie-pm-no-soft-reset",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
     },
     {
       "default-value": false,
-      "name": "x-pcie-pm-no-soft-reset",
+      "name": "page-per-vq",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -33019,6 +33207,13 @@
     {
       "default-value": false,
       "name": "modern-pio-notify",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
+    },
+    {
+      "default-value": false,
+      "name": "ats",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -33133,7 +33328,8 @@
     },
     {
       "name": "iothread",
-      "type": "link<iothread>"
+      "type": "link<iothread>",
+      "qapi-type": "str"
     },
     {
       "default-value": true,
@@ -33184,7 +33380,8 @@
     },
     {
       "name": "virtio-backend",
-      "type": "child<virtio-scsi-device>"
+      "type": "child<virtio-scsi-device>",
+      "qapi-type": "str"
     }
   ],
   "id": "libvirt-9"
@@ -33561,7 +33758,8 @@
     {
       "name": "iommufd",
       "description": "Set host IOMMUFD backend device",
-      "type": "link<iommufd>"
+      "type": "link<iommufd>",
+      "qapi-type": "str"
     },
     {
       "name": "host",
@@ -33813,6 +34011,13 @@
       "name": "port_wwn",
       "type": "uint64",
       "qapi-type": "int"
+    },
+    {
+      "default-value": false,
+      "name": "quirk_mode_page_no_flexible_disk",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
     },
     {
       "default-value": 0,
@@ -34260,7 +34465,8 @@
     },
     {
       "name": "bus",
-      "type": "link<PCI>"
+      "type": "link<PCI>",
+      "qapi-type": "str"
     },
     {
       "name": "pm_io_base",
@@ -34269,11 +34475,13 @@
     },
     {
       "name": "smi-irq[0]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "unnamed-gpio-out[0]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     }
   ],
   "id": "libvirt-15"
@@ -35089,20 +35297,6 @@
     },
     {
       "default-value": false,
-      "name": "ats",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": true,
-      "name": "x-pcie-flr-init",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": false,
       "name": "aer",
       "description": "on/off",
       "type": "bool",
@@ -35117,14 +35311,14 @@
     },
     {
       "default-value": false,
-      "name": "page-per-vq",
+      "name": "x-pcie-pm-no-soft-reset",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
     },
     {
       "default-value": false,
-      "name": "x-pcie-pm-no-soft-reset",
+      "name": "page-per-vq",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -35139,6 +35333,13 @@
     {
       "default-value": false,
       "name": "modern-pio-notify",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
+    },
+    {
+      "default-value": false,
+      "name": "ats",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -35305,7 +35506,8 @@
     },
     {
       "name": "virtio-backend",
-      "type": "child<virtio-gpu-device>"
+      "type": "child<virtio-gpu-device>",
+      "qapi-type": "str"
     }
   ],
   "id": "libvirt-22"
@@ -35683,7 +35885,8 @@
     },
     {
       "name": "bus",
-      "type": "link<PCI>"
+      "type": "link<PCI>",
+      "qapi-type": "str"
     },
     {
       "name": "pm_io_base",
@@ -35692,103 +35895,128 @@
     },
     {
       "name": "gsi[9]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[16]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[6]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[21]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[13]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[3]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[10]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[17]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[0]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[7]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[22]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[14]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[4]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[11]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "rtc",
-      "type": "child<mc146818rtc>"
+      "type": "child<mc146818rtc>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[18]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[1]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[8]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[23]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[15]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[5]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[20]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[12]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[19]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     },
     {
       "name": "gsi[2]",
-      "type": "link<irq>"
+      "type": "link<irq>",
+      "qapi-type": "str"
     }
   ],
   "id": "libvirt-24"
@@ -35893,20 +36121,6 @@
     },
     {
       "default-value": false,
-      "name": "ats",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": true,
-      "name": "x-pcie-flr-init",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": false,
       "name": "aer",
       "description": "on/off",
       "type": "bool",
@@ -35921,14 +36135,14 @@
     },
     {
       "default-value": false,
-      "name": "page-per-vq",
+      "name": "x-pcie-pm-no-soft-reset",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
     },
     {
       "default-value": false,
-      "name": "x-pcie-pm-no-soft-reset",
+      "name": "page-per-vq",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -35943,6 +36157,13 @@
     {
       "default-value": false,
       "name": "modern-pio-notify",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
+    },
+    {
+      "default-value": false,
+      "name": "ats",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -36056,7 +36277,8 @@
     },
     {
       "name": "iothread",
-      "type": "link<iothread>"
+      "type": "link<iothread>",
+      "qapi-type": "str"
     },
     {
       "default-value": true,
@@ -36095,7 +36317,8 @@
     },
     {
       "name": "virtio-backend",
-      "type": "child<virtio-balloon-device>"
+      "type": "child<virtio-balloon-device>",
+      "qapi-type": "str"
     }
   ],
   "id": "libvirt-25"
@@ -36206,7 +36429,8 @@
     },
     {
       "name": "iothread",
-      "type": "link<iothread>"
+      "type": "link<iothread>",
+      "qapi-type": "str"
     },
     {
       "default-value": false,
@@ -36485,7 +36709,8 @@
   "return": [
     {
       "name": "memdev",
-      "type": "link<memory-backend>"
+      "type": "link<memory-backend>",
+      "qapi-type": "str"
     },
     {
       "default-value": 0,
@@ -37072,20 +37297,6 @@
     },
     {
       "default-value": false,
-      "name": "ats",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": true,
-      "name": "x-pcie-flr-init",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": false,
       "name": "aer",
       "description": "on/off",
       "type": "bool",
@@ -37100,14 +37311,14 @@
     },
     {
       "default-value": false,
-      "name": "page-per-vq",
+      "name": "x-pcie-pm-no-soft-reset",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
     },
     {
       "default-value": false,
-      "name": "x-pcie-pm-no-soft-reset",
+      "name": "page-per-vq",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -37122,6 +37333,13 @@
     {
       "default-value": false,
       "name": "modern-pio-notify",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
+    },
+    {
+      "default-value": false,
+      "name": "ats",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -37175,7 +37393,8 @@
     },
     {
       "name": "memdev",
-      "type": "link<memory-backend>"
+      "type": "link<memory-backend>",
+      "qapi-type": "str"
     },
     {
       "default-value": true,
@@ -37291,7 +37510,8 @@
     },
     {
       "name": "virtio-backend",
-      "type": "child<virtio-mem>"
+      "type": "child<virtio-mem>",
+      "qapi-type": "str"
     }
   ],
   "id": "libvirt-34"
@@ -37396,20 +37616,6 @@
     },
     {
       "default-value": false,
-      "name": "ats",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": true,
-      "name": "x-pcie-flr-init",
-      "description": "on/off",
-      "type": "bool",
-      "qapi-type": "bool"
-    },
-    {
-      "default-value": false,
       "name": "aer",
       "description": "on/off",
       "type": "bool",
@@ -37424,14 +37630,14 @@
     },
     {
       "default-value": false,
-      "name": "page-per-vq",
+      "name": "x-pcie-pm-no-soft-reset",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
     },
     {
       "default-value": false,
-      "name": "x-pcie-pm-no-soft-reset",
+      "name": "page-per-vq",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -37446,6 +37652,13 @@
     {
       "default-value": false,
       "name": "modern-pio-notify",
+      "description": "on/off",
+      "type": "bool",
+      "qapi-type": "bool"
+    },
+    {
+      "default-value": false,
+      "name": "ats",
       "description": "on/off",
       "type": "bool",
       "qapi-type": "bool"
@@ -37568,7 +37781,8 @@
     },
     {
       "name": "primary-bus",
-      "type": "link<PCI>"
+      "type": "link<PCI>",
+      "qapi-type": "str"
     },
     {
       "default-value": 64,
@@ -37578,7 +37792,8 @@
     },
     {
       "name": "virtio-backend",
-      "type": "child<virtio-iommu-device>"
+      "type": "child<virtio-iommu-device>",
+      "qapi-type": "str"
     }
   ],
   "id": "libvirt-35"
@@ -37848,7 +38063,8 @@
     {
       "name": "prealloc-context",
       "description": "Context to use for creating CPU threads for preallocation",
-      "type": "link<thread-context>"
+      "type": "link<thread-context>",
+      "qapi-type": "str"
     },
     {
       "name": "prealloc",
@@ -37968,7 +38184,8 @@
     {
       "name": "prealloc-context",
       "description": "Context to use for creating CPU threads for preallocation",
-      "type": "link<thread-context>"
+      "type": "link<thread-context>",
+      "qapi-type": "str"
     },
     {
       "name": "prealloc",
@@ -38039,7 +38256,8 @@
     },
     {
       "name": "parent_bus",
-      "type": "link<bus>"
+      "type": "link<bus>",
+      "qapi-type": "str"
     },
     {
       "name": "realized",
@@ -38058,7 +38276,8 @@
     },
     {
       "name": "memory",
-      "type": "link<memory-region>"
+      "type": "link<memory-region>",
+      "qapi-type": "str"
     },
     {
       "name": "start-powered-off",
@@ -41353,7 +41572,8 @@
     {
       "name": "confidential-guest-support",
       "description": "Set confidential guest scheme to support",
-      "type": "link<confidential-guest-support>"
+      "type": "link<confidential-guest-support>",
+      "qapi-type": "str"
     },
     {
       "name": "aux-ram-share",
@@ -41430,7 +41650,8 @@
     {
       "name": "memory-backend",
       "description": "Set RAM backendValid value is ID of hostmem based backend",
-      "type": "link<memory-backend>"
+      "type": "link<memory-backend>",
+      "qapi-type": "str"
     },
     {
       "name": "mem-merge",
@@ -41514,7 +41735,8 @@
     {
       "name": "confidential-guest-support",
       "description": "Set confidential guest scheme to support",
-      "type": "link<confidential-guest-support>"
+      "type": "link<confidential-guest-support>",
+      "qapi-type": "str"
     },
     {
       "name": "aux-ram-share",
@@ -41591,7 +41813,8 @@
     {
       "name": "memory-backend",
       "description": "Set RAM backendValid value is ID of hostmem based backend",
-      "type": "link<memory-backend>"
+      "type": "link<memory-backend>",
+      "qapi-type": "str"
     },
     {
       "name": "mem-merge",
@@ -41667,16 +41890,19 @@
     },
     {
       "name": "rtc-time",
-      "type": "struct tm"
+      "type": "struct tm",
+      "qapi-type": "45"
     },
     {
       "name": "pflash0",
       "description": "Node name or ID of a block device to use as a backend",
-      "type": "str"
+      "type": "str",
+      "qapi-type": "str"
     },
     {
       "name": "acpi-device",
-      "type": "link<hotplug-handler>"
+      "type": "link<hotplug-handler>",
+      "qapi-type": "str"
     },
     {
       "name": "max-fw-size",
@@ -41704,7 +41930,8 @@
     {
       "name": "pflash1",
       "description": "Node name or ID of a block device to use as a backend",
-      "type": "str"
+      "type": "str",
+      "qapi-type": "str"
     },
     {
       "name": "i8042",
@@ -41715,7 +41942,8 @@
     {
       "name": "pcspk-audiodev",
       "description": "ID of an audiodev to use as a backend",
-      "type": "str"
+      "type": "str",
+      "qapi-type": "str"
     },
     {
       "name": "hpet",
@@ -44040,7 +44268,6 @@
         "amx-complex-alias",
         "amx-fp16-alias",
         "amx-fp8",
-        "amx-tf32",
         "amx-avx512",
         "amx-movrs",
         "avx10-vnni-int"
@@ -44111,7 +44338,6 @@
         "amx-complex-alias",
         "amx-fp16-alias",
         "amx-fp8",
-        "amx-tf32",
         "amx-avx512",
         "amx-movrs",
         "avx10-vnni-int"
@@ -44182,7 +44408,6 @@
         "amx-complex-alias",
         "amx-fp16-alias",
         "amx-fp8",
-        "amx-tf32",
         "amx-avx512",
         "amx-movrs",
         "avx10-vnni-int"
@@ -51809,7 +52034,6 @@
         "amx-complex-alias",
         "amx-fp16-alias",
         "amx-fp8",
-        "amx-tf32",
         "amx-avx512",
         "amx-movrs",
         "avx10-vnni-int"
@@ -51892,7 +52116,6 @@
         "amx-complex-alias",
         "amx-fp16-alias",
         "amx-fp8",
-        "amx-tf32",
         "amx-avx512",
         "amx-movrs",
         "avx10-vnni-int"
@@ -51975,7 +52198,6 @@
         "amx-complex-alias",
         "amx-fp16-alias",
         "amx-fp8",
-        "amx-tf32",
         "amx-avx512",
         "amx-movrs",
         "avx10-vnni-int"

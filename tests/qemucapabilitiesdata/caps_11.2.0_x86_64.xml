@@ -241,9 +241,9 @@
   <flag name='es1370'/>
   <flag name='sb16'/>
   <flag name='isa-pcspk'/>
-  <version>11001050</version>
+  <version>11002000</version>
   <microcodeVersion>43100288</microcodeVersion>
-  <package>v11.1.0-3637-gf29ccc287a</package>
+  <package>v11.2.0</package>
   <arch>x86_64</arch>
   <hostCPU type='kvm' model='base' migratability='yes'>
     <property name='avx-ne-convert' type='boolean' value='false'/>
@@ -1841,7 +1841,6 @@
     <blocker name='amx-complex-alias'/>
     <blocker name='amx-fp16-alias'/>
     <blocker name='amx-fp8'/>
-    <blocker name='amx-tf32'/>
     <blocker name='amx-avx512'/>
     <blocker name='amx-movrs'/>
     <blocker name='avx10-vnni-int'/>
@@ -1905,7 +1904,6 @@
     <blocker name='amx-complex-alias'/>
     <blocker name='amx-fp16-alias'/>
     <blocker name='amx-fp8'/>
-    <blocker name='amx-tf32'/>
     <blocker name='amx-avx512'/>
     <blocker name='amx-movrs'/>
     <blocker name='avx10-vnni-int'/>
@@ -1969,7 +1967,6 @@
     <blocker name='amx-complex-alias'/>
     <blocker name='amx-fp16-alias'/>
     <blocker name='amx-fp8'/>
-    <blocker name='amx-tf32'/>
     <blocker name='amx-avx512'/>
     <blocker name='amx-movrs'/>
     <blocker name='avx10-vnni-int'/>
@@ -5066,7 +5063,6 @@
     <blocker name='amx-complex-alias'/>
     <blocker name='amx-fp16-alias'/>
     <blocker name='amx-fp8'/>
-    <blocker name='amx-tf32'/>
     <blocker name='amx-avx512'/>
     <blocker name='amx-movrs'/>
     <blocker name='avx10-vnni-int'/>
@@ -5142,7 +5138,6 @@
     <blocker name='amx-complex-alias'/>
     <blocker name='amx-fp16-alias'/>
     <blocker name='amx-fp8'/>
-    <blocker name='amx-tf32'/>
     <blocker name='amx-avx512'/>
     <blocker name='amx-movrs'/>
     <blocker name='avx10-vnni-int'/>
@@ -5218,7 +5213,6 @@
     <blocker name='amx-complex-alias'/>
     <blocker name='amx-fp16-alias'/>
     <blocker name='amx-fp8'/>
-    <blocker name='amx-tf32'/>
     <blocker name='amx-avx512'/>
     <blocker name='amx-movrs'/>
     <blocker name='avx10-vnni-int'/>
