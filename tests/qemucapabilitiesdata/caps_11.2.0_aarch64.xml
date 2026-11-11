@@ -205,9 +205,9 @@
   <flag name='intel-hda'/>
   <flag name='ac97'/>
   <flag name='es1370'/>
-  <version>11001050</version>
+  <version>11002000</version>
   <microcodeVersion>61700288</microcodeVersion>
-  <package>v11.1.0-3637-gf29ccc287a</package>
+  <package>v11.2.0</package>
   <arch>aarch64</arch>
   <hostCPU type='kvm' model='host' migratability='no'>
     <property name='sve768' type='boolean' value='false'/>
@@ -333,7 +333,7 @@
   <machine type='kvm' name='bletchley-bmc' maxCpus='2' defaultCPU='cortex-a7-arm-cpu' defaultRAMid='ram' acpi='no'/>
   <machine type='kvm' name='virt-9.1' maxCpus='512' defaultRAMid='mach-virt.ram' acpi='yes'/>
   <machine type='kvm' name='virt-11.0' maxCpus='512' defaultRAMid='mach-virt.ram' acpi='yes'/>
-  <machine type='kvm' name='quanta-gsj' maxCpus='2' defaultCPU='cortex-a9-arm-cpu' defaultRAMid='ram' acpi='no'/>
+  <machine type='kvm' name='quanta-gsj' maxCpus='2' defaultCPU='cortex-a9-arm-cpu' defaultRAMid='ram' deprecated='yes' acpi='no'/>
   <machine type='kvm' name='versatilepb' maxCpus='1' defaultCPU='arm926-arm-cpu' defaultRAMid='versatile.ram' acpi='no'/>
   <machine type='kvm' name='npcm845-evb' maxCpus='4' defaultCPU='cortex-a35-arm-cpu' defaultRAMid='ram' acpi='no'/>
   <machine type='kvm' name='realview-eb-mpcore' maxCpus='4' defaultCPU='arm11mpcore-arm-cpu' acpi='no'/>
@@ -509,7 +509,7 @@
   <machine type='tcg' name='bletchley-bmc' maxCpus='2' defaultCPU='cortex-a7-arm-cpu' defaultRAMid='ram' acpi='no'/>
   <machine type='tcg' name='virt-9.1' maxCpus='512' defaultRAMid='mach-virt.ram' acpi='yes'/>
   <machine type='tcg' name='virt-11.0' maxCpus='512' defaultRAMid='mach-virt.ram' acpi='yes'/>
-  <machine type='tcg' name='quanta-gsj' maxCpus='2' defaultCPU='cortex-a9-arm-cpu' defaultRAMid='ram' acpi='no'/>
+  <machine type='tcg' name='quanta-gsj' maxCpus='2' defaultCPU='cortex-a9-arm-cpu' defaultRAMid='ram' deprecated='yes' acpi='no'/>
   <machine type='tcg' name='versatilepb' maxCpus='1' defaultCPU='arm926-arm-cpu' defaultRAMid='versatile.ram' acpi='no'/>
   <machine type='tcg' name='npcm845-evb' maxCpus='4' defaultCPU='cortex-a35-arm-cpu' defaultRAMid='ram' acpi='no'/>
   <machine type='tcg' name='realview-eb-mpcore' maxCpus='4' defaultCPU='arm11mpcore-arm-cpu' acpi='no'/>
