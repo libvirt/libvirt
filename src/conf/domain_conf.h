@@ -1265,6 +1265,7 @@ struct _virDomainNetDef {
     virNetDevCoalesce *coalesce;
     virDomainVirtioOptions *virtio;
     virObject *privateData;
+    void *namespaceData;
 };
 
 typedef enum {

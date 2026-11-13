@@ -6086,6 +6086,10 @@ void qemuDomainObjCheckTaint(virQEMUDriver *driver,
             if (obj->def->fss[0]->namespaceData)
                 qemuDomainObjTaint(driver, obj, VIR_DOMAIN_TAINT_CUSTOM_ARGV, logCtxt);
         }
+        for (i = 0; i < obj->def->nnets; i++) {
+            if (obj->def->nets[0]->namespaceData)
+                qemuDomainObjTaint(driver, obj, VIR_DOMAIN_TAINT_CUSTOM_ARGV, logCtxt);
+        }
     }
 
     if (custom_hypervisor_feat ||

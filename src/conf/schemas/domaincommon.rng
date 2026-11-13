@@ -4318,6 +4318,9 @@
       <optional>
         <ref name="teaming"/>
       </optional>
+      <optional>
+        <ref name="qemucmdline"/>
+      </optional>
     </interleave>
   </define>
 

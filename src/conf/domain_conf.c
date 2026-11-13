@@ -10721,6 +10721,12 @@ virDomainNetDefParseXML(virDomainXMLOption *xmlopt,
         virDomainNetDefParsePrivateData(ctxt, def, xmlopt) < 0)
         return NULL;
 
+    if (xmlopt->ns.deviceParse) {
+        if ((xmlopt->ns.deviceParse)(ctxt, &def->namespaceData) < 0)
+            return NULL;
+    }
+
+
     return g_steal_pointer(&def);
 }
 
@@ -20999,6 +21005,12 @@ virDomainDefParseXML(xmlXPathContextPtr ctxt,
                 break;
             }
         }
+        for (i = 0; i < def->nnets; i++) {
+            if (def->nets[i]->namespaceData) {
+                def->hasNamespaceData = true;
+                break;
+            }
+        }
     }
 
     return g_steal_pointer(&def);
@@ -26467,6 +26479,11 @@ virDomainNetDefFormat(virBuffer *buf,
 
     if (virDomainNetDefFormatPrivateData(buf, def, flags, xmlopt) < 0)
         return -1;
+
+    if (xmlopt->ns.deviceFormat && def->namespaceData) {
+        if ((xmlopt->ns.deviceFormat)(buf, def->namespaceData) < 0)
+            return -1;
+    }
 
     virBufferAdjustIndent(buf, -2);
     virBufferAddLit(buf, "</interface>\n");
