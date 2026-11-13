@@ -6081,6 +6081,11 @@ void qemuDomainObjCheckTaint(virQEMUDriver *driver,
 
         if (qemuxmlns->ndeviceOverride > 0)
             qemuDomainObjTaint(driver, obj, VIR_DOMAIN_TAINT_CUSTOM_DEVICE, logCtxt);
+
+        for (i = 0; i < obj->def->nfss; i++) {
+            if (obj->def->fss[0]->namespaceData)
+                qemuDomainObjTaint(driver, obj, VIR_DOMAIN_TAINT_CUSTOM_ARGV, logCtxt);
+        }
     }
 
     if (custom_hypervisor_feat ||

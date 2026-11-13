@@ -972,6 +972,7 @@ struct _virDomainFSDef {
     virDomainVirtioOptions *virtio;
     virObject *privateData;
     virBitmap *caps;
+    void *namespaceData;
 };
 
 

@@ -3359,6 +3359,9 @@
           <ref name="scaledInteger"/>
         </element>
       </optional>
+      <optional>
+        <ref name="qemucmdline"/>
+      </optional>
     </interleave>
   </define>
 

@@ -3137,6 +3137,7 @@ mymain(void)
                                   ARG_CAPS_VARIANT, "+inteltdx", ARG_END);
 
     DO_TEST_CAPS_LATEST("vhost-user-fs-fd-memory");
+    DO_TEST_CAPS_LATEST("vhost-user-fs-fd-memory-ns");
     DO_TEST_CAPS_LATEST("vhost-user-fs-fd-openfiles");
     DO_TEST_CAPS_LATEST("vhost-user-fs-hugepages");
     DO_TEST_CAPS_LATEST("vhost-user-fs-readonly");

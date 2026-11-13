@@ -9734,6 +9734,11 @@ virDomainFSDefParseXML(virDomainXMLOption *xmlopt,
                                     flags | VIR_DOMAIN_DEF_PARSE_ALLOW_BOOT) < 0)
         goto error;
 
+    if (xmlopt->ns.deviceParse) {
+        if ((xmlopt->ns.deviceParse)(ctxt, &def->namespaceData) < 0)
+            return NULL;
+    }
+
     return def;
 
  error:
@@ -20988,6 +20993,12 @@ virDomainDefParseXML(xmlXPathContextPtr ctxt,
         if (def->namespaceData) {
             def->hasNamespaceData = true;
         }
+        for (i = 0; i < def->nfss; i++) {
+            if (def->fss[i]->namespaceData) {
+                def->hasNamespaceData = true;
+                break;
+            }
+        }
     }
 
     return g_steal_pointer(&def);
@@ -25292,6 +25303,7 @@ virDomainFSIndexByName(virDomainDef *def, const char *name)
 static int
 virDomainFSDefFormat(virBuffer *buf,
                      virDomainFSDef *def,
+                     virDomainXMLOption *xmlopt,
                      unsigned int flags)
 {
     const char *type = virDomainFSTypeToString(def->type);
@@ -25487,6 +25499,12 @@ virDomainFSDefFormat(virBuffer *buf,
         virBufferAsprintf(buf, "<space_soft_limit unit='bytes'>"
                           "%llu</space_soft_limit>\n", def->space_soft_limit);
     }
+
+    if (xmlopt->ns.deviceFormat && def->namespaceData) {
+        if ((xmlopt->ns.deviceFormat)(buf, def->namespaceData) < 0)
+            return -1;
+    }
+
     virBufferAdjustIndent(buf, -2);
     virBufferAddLit(buf, "</filesystem>\n");
 
@@ -30525,7 +30543,7 @@ virDomainDefFormatInternalSetRootName(virDomainDef *def,
         virDomainLeaseDefFormat(buf, def->leases[n]);
 
     for (n = 0; n < def->nfss; n++)
-        if (virDomainFSDefFormat(buf, def->fss[n], flags) < 0)
+        if (virDomainFSDefFormat(buf, def->fss[n], xmlopt, flags) < 0)
             return -1;
 
     for (n = 0; n < def->nnets; n++)
