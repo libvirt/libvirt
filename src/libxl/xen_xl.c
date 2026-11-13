@@ -1048,6 +1048,7 @@ xenParseXLNamespaceData(virConf *conf, virDomainDef *def)
 
     nsdata = g_new0(libxlDomainXmlNsDef, 1);
     def->namespaceData = nsdata;
+    def->hasNamespaceData = true;
     nsdata->args = g_new0(char *, nargs + 1);
     nsdata->num_args = nargs;
 

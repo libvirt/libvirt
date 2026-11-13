@@ -20227,6 +20227,16 @@ virDomainDefParseXML(xmlXPathContextPtr ctxt,
     if (!(def = virDomainDefNew(xmlopt)))
         return NULL;
 
+    /* we have to make a copy of all of the callback pointers here since
+     * we won't have the virCaps structure available during free
+     */
+    def->ns = xmlopt->ns;
+
+    if (def->ns.parse) {
+        if (virXMLNamespaceRegister(ctxt, &def->ns) < 0)
+            return NULL;
+    }
+
     if (virDomainDefParseIDs(def, ctxt, flags, &uuid_generated) < 0)
         return NULL;
 
@@ -20972,16 +20982,12 @@ virDomainDefParseXML(xmlXPathContextPtr ctxt,
         def->metadata = xmlCopyNode(node, 1);
     }
 
-    /* we have to make a copy of all of the callback pointers here since
-     * we won't have the virCaps structure available during free
-     */
-    def->ns = xmlopt->ns;
-
     if (def->ns.parse) {
-        if (virXMLNamespaceRegister(ctxt, &def->ns) < 0)
-            return NULL;
         if ((def->ns.parse)(ctxt, &def->namespaceData) < 0)
             return NULL;
+        if (def->namespaceData) {
+            def->hasNamespaceData = true;
+        }
     }
 
     return g_steal_pointer(&def);
@@ -30208,7 +30214,7 @@ virDomainDefFormatInternalSetRootName(virDomainDef *def,
     virBufferAsprintf(buf, "<%s type='%s'", rootname, type);
     if (!(flags & VIR_DOMAIN_DEF_FORMAT_INACTIVE))
         virBufferAsprintf(buf, " id='%d'", def->id);
-    if (def->namespaceData && def->ns.format)
+    if (def->hasNamespaceData && def->ns.format)
         virXMLNamespaceFormatNS(buf, &def->ns);
     virBufferAddLit(buf, ">\n");
     virBufferAdjustIndent(buf, 2);

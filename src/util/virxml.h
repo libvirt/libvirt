@@ -417,6 +417,9 @@ struct _virXMLNamespace {
     virXMLNamespaceParse parse;
     virXMLNamespaceFree free;
     virXMLNamespaceFormat format;
+    virXMLNamespaceParse deviceParse;
+    virXMLNamespaceFree deviceFree;
+    virXMLNamespaceFormat deviceFormat;
     const char *prefix;
     const char *uri;
 };

@@ -2020,6 +2020,7 @@ virVMXParseConfig(virVMXContext *ctx,
 
         def->ns = *virDomainXMLOptionGetNamespace(xmlopt);
         def->namespaceData = nsdata;
+        def->hasNamespaceData = true;
     }
 
     /* vmx:firmware */

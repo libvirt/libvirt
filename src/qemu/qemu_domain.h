@@ -567,6 +567,12 @@ struct _qemuDomainXmlNsDef {
 };
 
 
+typedef struct _qemuDomainDeviceXmlNsDef qemuDomainDeviceXmlNsDef;
+struct _qemuDomainDeviceXmlNsDef {
+    char **args;
+};
+
+
 typedef struct _qemuDomainJobPrivateMigrateTempBitmap qemuDomainJobPrivateMigrateTempBitmap;
 struct _qemuDomainJobPrivateMigrateTempBitmap {
     char *nodename;

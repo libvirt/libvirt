@@ -3428,6 +3428,7 @@ struct _virDomainDef {
     virDomainPstoreDef *pstore;
 
     void *namespaceData;
+    bool hasNamespaceData;
     virXMLNamespace ns;
 
     virDomainKeyWrapDef *keywrap;

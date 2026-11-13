@@ -3775,11 +3775,49 @@ qemuDomainXmlNsDefFree(qemuDomainXmlNsDef *def)
 
 
 static void
+qemuDomainDeviceXmlNsDefFree(qemuDomainDeviceXmlNsDef *def)
+{
+    if (!def)
+        return;
+
+    g_strfreev(def->args);
+}
+
+
+static void
 qemuDomainDefNamespaceFree(void *nsdata)
 {
     qemuDomainXmlNsDef *cmd = nsdata;
 
     qemuDomainXmlNsDefFree(cmd);
+}
+
+
+static int
+qemuDomainDeviceDefNamespaceParseCommandlineArgs(qemuDomainDeviceXmlNsDef *nsdef,
+                                                 xmlXPathContextPtr ctxt)
+{
+    g_autofree xmlNodePtr *nodes = NULL;
+    ssize_t nnodes;
+    size_t i;
+
+    if ((nnodes = virXPathNodeSet("./qemu:commandline/qemu:arg", ctxt, &nodes)) < 0)
+        return -1;
+
+    if (nnodes == 0)
+        return 0;
+
+    nsdef->args = g_new0(char *, nnodes + 1);
+
+    for (i = 0; i < nnodes; i++) {
+        if (!(nsdef->args[i] = virXMLPropString(nodes[i], "value"))) {
+            virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                           _("No qemu command-line helper argument specified"));
+            return -1;
+        }
+    }
+
+    return 0;
 }
 
 
@@ -4193,10 +4231,70 @@ qemuDomainDefNamespaceFormatXML(virBuffer *buf,
 }
 
 
+static void
+qemuDomainDeviceDefNamespaceFree(void *nsdata)
+{
+    qemuDomainDeviceXmlNsDef *cmd = nsdata;
+
+    qemuDomainDeviceXmlNsDefFree(cmd);
+}
+
+
+static int
+qemuDomainDeviceDefNamespaceParse(xmlXPathContextPtr ctxt,
+                                  void **data)
+{
+    qemuDomainDeviceXmlNsDef *nsdata = NULL;
+    int ret = -1;
+
+    nsdata = g_new0(qemuDomainDeviceXmlNsDef, 1);
+
+    if (qemuDomainDeviceDefNamespaceParseCommandlineArgs(nsdata, ctxt) < 0)
+        goto cleanup;
+
+    if (nsdata->args)
+        *data = g_steal_pointer(&nsdata);
+
+    ret = 0;
+
+ cleanup:
+    qemuDomainDeviceDefNamespaceFree(nsdata);
+    return ret;
+}
+
+
+static void
+qemuDomainDeviceDefNamespaceFormatXMLCommandline(virBuffer *buf,
+                                                 qemuDomainDeviceXmlNsDef *cmd)
+{
+    g_auto(virBuffer) childBuf = VIR_BUFFER_INIT_CHILD(buf);
+    GStrv n;
+
+    for (n = cmd->args; n && *n; n++)
+        virBufferEscapeString(&childBuf, "<qemu:arg value='%s'/>\n", *n);
+
+    virXMLFormatElement(buf, "qemu:commandline", NULL, &childBuf);
+}
+
+
+static int
+qemuDomainDeviceDefNamespaceFormatXML(virBuffer *buf,
+                                      void *nsdata)
+{
+    qemuDomainDeviceXmlNsDef *cmd = nsdata;
+
+    qemuDomainDeviceDefNamespaceFormatXMLCommandline(buf, cmd);
+    return 0;
+}
+
+
 virXMLNamespace virQEMUDriverDomainXMLNamespace = {
     .parse = qemuDomainDefNamespaceParse,
     .free = qemuDomainDefNamespaceFree,
     .format = qemuDomainDefNamespaceFormatXML,
+    .deviceParse = qemuDomainDeviceDefNamespaceParse,
+    .deviceFormat = qemuDomainDeviceDefNamespaceFormatXML,
+    .deviceFree = qemuDomainDeviceDefNamespaceFree,
     .prefix = "qemu",
     .uri = "http://libvirt.org/schemas/domain/qemu/1.0",
 };
@@ -5974,7 +6072,7 @@ void qemuDomainObjCheckTaint(virQEMUDriver *driver,
     if (priv->hookRun)
         qemuDomainObjTaint(driver, obj, VIR_DOMAIN_TAINT_HOOK, logCtxt);
 
-    if (obj->def->namespaceData) {
+    if (obj->def->hasNamespaceData) {
         qemuDomainXmlNsDef *qemuxmlns = obj->def->namespaceData;
         if (qemuxmlns->args || qemuxmlns->num_env)
             qemuDomainObjTaint(driver, obj, VIR_DOMAIN_TAINT_CUSTOM_ARGV, logCtxt);
