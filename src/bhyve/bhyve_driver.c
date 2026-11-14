@@ -1137,6 +1137,12 @@ bhyveDomainShutdownFlags(virDomainPtr dom, unsigned int flags)
     if (virDomainObjCheckActive(vm) < 0)
         goto cleanup;
 
+    if (virDomainObjGetState(vm, NULL) != VIR_DOMAIN_RUNNING) {
+        virReportError(VIR_ERR_OPERATION_INVALID, "%s",
+                       _("domain is not running"));
+        goto cleanup;
+    }
+
     agentForced = agentRequested && !signalRequested;
     if (useAgent) {
         ret = bhyveDomainShutdownFlagsAgent(vm, isReboot, agentForced);
@@ -1201,6 +1207,12 @@ bhyveDomainReboot(virDomainPtr dom, unsigned int flags)
 
     if (virDomainObjCheckActive(vm) < 0)
         goto cleanup;
+
+    if (virDomainObjGetState(vm, NULL) != VIR_DOMAIN_RUNNING) {
+        virReportError(VIR_ERR_OPERATION_INVALID, "%s",
+                       _("domain is not running"));
+        goto cleanup;
+    }
 
     agentForced = agentRequested && !signalRequested;
     if (useAgent) {
