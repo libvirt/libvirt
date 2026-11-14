@@ -640,7 +640,7 @@ bhyveProcessPrepareDomain(bhyveConn *driver,
                           virDomainObj *vm,
                           unsigned int flags)
 {
-    virCheckFlags(0, -1);
+    virCheckFlags(VIR_BHYVE_PROCESS_START_AUTODESTROY, -1);
 
     if (bhyveFirmwareFillDomain(driver, vm->def, false) < 0)
         return -1;
@@ -769,7 +769,7 @@ bhyveProcessPrepareHost(bhyveConn *driver,
                         virDomainDef *def,
                         unsigned int flags)
 {
-    virCheckFlags(0, -1);
+    virCheckFlags(VIR_BHYVE_PROCESS_START_AUTODESTROY, -1);
 
     if (bhyvePrepareNVRAM(driver, def) < 0)
         return -1;
