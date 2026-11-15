@@ -928,20 +928,30 @@ virBhyveProcessStopImpl(struct _bhyveConn *driver,
     virBhyveDomainObjStopWorker(vm);
 
     if (!suspended) {
+        g_autofree char *vmm_path = g_strdup_printf("/dev/vmm/%s", vm->def->name);
+
         if (suspend) {
             cmd = virBhyveProcessBuildSuspendCmd(driver, vm->def);
-        } else {
+        } else if (virFileExists(vmm_path)) {
+            /* The VM might be already gone, e.g. bhyve in monitor mode (-M),
+             * which is used in unprivileged mode, destroys the VM itself
+             * when its monitor process exits. */
             cmd = virBhyveProcessBuildDestroyCmd(driver, vm->def);
         }
 
-        if (virCommandRun(cmd, NULL) < 0) {
-            /* Only failure of the actual stop command warrants unsuccessful
-             * return code; other cleanup failures are not considered critical. */
-            ret = -1;
-            VIR_WARN("Failed to run the domain %s command",
-                     suspend ? "suspend" : "destroy");
-            if (suspend && !save_err)
-                virErrorPreserveLast(&save_err);
+        if (cmd && virCommandRun(cmd, NULL) < 0) {
+            if (!suspend && !virFileExists(vmm_path)) {
+                /* The VM went away on its own while we were destroying it. */
+                VIR_DEBUG("VM '%s' is already destroyed", vm->def->name);
+            } else {
+                /* Only failure of the actual stop command warrants unsuccessful
+                 * return code; other cleanup failures are not considered critical. */
+                ret = -1;
+                VIR_WARN("Failed to run the domain %s command",
+                         suspend ? "suspend" : "destroy");
+                if (suspend && !save_err)
+                    virErrorPreserveLast(&save_err);
+            }
         }
 
         if (suspend && ret == 0) {
