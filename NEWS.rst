@@ -39,6 +39,13 @@ v12.10.0 (unreleased)
     with the ``VIR_DOMAIN_EVENT_STOPPED`` lifecycle event. Drivers may use it
     to indicate a domain has stopped as part of a reboot request.
 
+  * qemu: support advanced Intel IOMMU configuration options
+
+    The QEMU driver can now configure scalable mode, first-stage
+    translation, PASID width, and Shared Virtual Memory (SVM) for the Intel
+    IOMMU model. This is controlled via the new ``scalable_mode``, ``fsts``,
+    ``pasid_bits``, and ``svm`` attributes of the ``<driver>`` element.
+
 * **Improvements**
 
 * **Bug fixes**
