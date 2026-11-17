@@ -9561,18 +9561,25 @@ Examples:
       :since:`Since 12.10.0` (QEMU/KVM and ``intel`` model only)
 
    ``fsts``
-      Enable first stage translation.
+      Enable first-stage translation.
+      Requires ``scalable_mode='on'``. When ``fsts='on'`` is used with PCI
+      host device assignment (VFIO), the assigned devices must be configured
+      to use the ``iommufd`` backend. The legacy VFIO container-based backend
+      is not supported.
       :since:`Since 12.10.0` (QEMU/KVM and ``intel`` model only)
 
    ``pasid_bits``
-      The ``pasid_bits`` attribute can be used to set the pasid bit width.
-      Max supported value is 20 according to PCI spec, pasid is disabled if 0.
+      The ``pasid_bits`` attribute can be used to set the PASID bit width.
+      The maximum supported value is 20 according to the PCI specification.
+      A value of zero (or omitting the attribute) disables PASID support.
+      Enabling PASID support requires ``scalable_mode='on'``.
       :since:`Since 12.10.0` (QEMU/KVM and ``intel`` model only)
 
    ``svm``
       Enable shared virtual memory. It exposes the necessary hardware
       capabilities to the guest operating system so that devices can share
       the exact same virtual address space as user-space applications.
+      Requires ``iotlb='on'``, ``fsts='on'``, and a nonzero ``pasid_bits``.
       :since:`Since 12.10.0` (QEMU/KVM and ``intel`` model only)
 
 In case of ``virtio`` IOMMU device, the ``driver`` element can optionally
