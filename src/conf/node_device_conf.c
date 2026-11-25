@@ -2189,8 +2189,6 @@ virNodeDevPCICapSRIOVPhysicalParseXML(xmlXPathContextPtr ctxt,
                                     pci_dev->physical_function) < 0)
         return -1;
 
-    pci_dev->flags |= VIR_NODE_DEV_CAP_FLAG_PCI_PHYSICAL_FUNCTION;
-
     return 0;
 }
 
@@ -2230,7 +2228,6 @@ virNodeDevPCICapSRIOVVirtualParseXML(xmlXPathContextPtr ctxt,
                            addr);
     }
 
-    pci_dev->flags |= VIR_NODE_DEV_CAP_FLAG_PCI_VIRTUAL_FUNCTION;
     return 0;
 }
 
@@ -2240,38 +2237,80 @@ virNodeDevPCICapabilityParseXML(xmlXPathContextPtr ctxt,
                                 xmlNodePtr node,
                                 virNodeDevCapPCIDev *pci_dev)
 {
-    g_autofree char *type = virXMLPropString(node, "type");
+    g_autofree char *typeStr = virXMLPropStringRequired(node, "type");
+    virNodeDevPCICapFlags type = 0;
+    struct {
+        const char *type;
+        virNodeDevPCICapFlags value;
+    } knownTypes[] = {
+        { "phys_function", VIR_NODE_DEV_CAP_FLAG_PCI_PHYSICAL_FUNCTION },
+        { "virt_functions", VIR_NODE_DEV_CAP_FLAG_PCI_VIRTUAL_FUNCTION },
+        { "mdev_types", VIR_NODE_DEV_CAP_FLAG_PCI_MDEV },
+        { "vpd", VIR_NODE_DEV_CAP_FLAG_PCI_VPD },
+    };
+    size_t i;
     VIR_XPATH_NODE_AUTORESTORE(ctxt)
 
     ctxt->node = node;
 
-    if (!type) {
-        virReportError(VIR_ERR_XML_ERROR, "%s", _("Missing capability type"));
+    if (!typeStr)
+        return -1;
+
+    for (i = 0; i < G_N_ELEMENTS(knownTypes); i++) {
+        if (STREQ(knownTypes[i].type, typeStr)) {
+            type = knownTypes[i].value;
+            break;
+        }
+    }
+
+    if (type != 0 &&
+        pci_dev->flags & type) {
+        virReportError(VIR_ERR_XML_ERROR,
+                       _("Duplicate PCI capability %1$s"),
+                       typeStr);
         return -1;
     }
 
-    if (STREQ(type, "phys_function") &&
-        virNodeDevPCICapSRIOVPhysicalParseXML(ctxt, pci_dev) < 0) {
-        return -1;
-    } else if (STREQ(type, "virt_functions") &&
-               virNodeDevPCICapSRIOVVirtualParseXML(ctxt, pci_dev) < 0) {
-        return -1;
-    } else if (STREQ(type, "mdev_types")) {
+    switch (type) {
+    case VIR_NODE_DEV_CAP_FLAG_PCI_PHYSICAL_FUNCTION:
+        if (virNodeDevPCICapSRIOVPhysicalParseXML(ctxt, pci_dev) < 0) {
+            return -1;
+        }
+        break;
+
+    case VIR_NODE_DEV_CAP_FLAG_PCI_VIRTUAL_FUNCTION:
+        if (virNodeDevPCICapSRIOVVirtualParseXML(ctxt, pci_dev) < 0) {
+            return -1;
+        }
+        break;
+
+    case VIR_NODE_DEV_CAP_FLAG_PCI_MDEV:
         if (virNodeDevCapMdevTypesParseXML(ctxt,
                                            &pci_dev->mdev_types,
                                            &pci_dev->nmdev_types) < 0)
             return -1;
-        pci_dev->flags |= VIR_NODE_DEV_CAP_FLAG_PCI_MDEV;
-    } else if (STREQ(type, "vpd")) {
+        break;
+
+    case VIR_NODE_DEV_CAP_FLAG_PCI_VPD:
         if (virNodeDeviceCapVPDParseXML(ctxt, &pci_dev->vpd) < 0)
             return -1;
-        pci_dev->flags |= VIR_NODE_DEV_CAP_FLAG_PCI_VPD;
-    } else {
-        int hdrType = virPCIHeaderTypeFromString(type);
+        break;
+
+    default: {
+        int hdrType = virPCIHeaderTypeFromString(typeStr);
 
         if (hdrType > 0 && !pci_dev->hdrType)
             pci_dev->hdrType = hdrType;
+        }
+        break;
+
+    case VIR_NODE_DEV_CAP_FLAG_PCIE:
+        /* Can't really happen because @knownTypes[] doesn't contain the
+         * mapping. Also, handled elsewhere. */
+        break;
     }
+
+    pci_dev->flags |= type;
 
     return 0;
 }
