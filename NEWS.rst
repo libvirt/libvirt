@@ -48,7 +48,28 @@ v12.10.0 (unreleased)
 
 * **Improvements**
 
+  * bhyve: disk configuration improvements
+
+    AHCI and virtio-blk disks now accept ``<disk type='block'>`` configurations.
+    SATA, virtio-blk, and NVMe disks now support ``discard='ignore'`` and
+    logical/physical block sizes configured through ``<blockio/>``.
+    NVMe disks also support boot order configuration.
+    Also, ``<readonly/>`` is now respected for AHCI, NVMe, and virtio-blk disks.
+    AHCI, virtio-blk, virtio-scsi, and NVMe devices now use the configured
+    PCI function instead of always using function zero.
+
+  * bhyve: honor network MTU configuration
+
+    Interface MTU settings now configure the SLIRP backend or bridge-connected
+    TAP interface.
+
 * **Bug fixes**
+
+  * bhyve: handle unexpected signal exits
+
+    Processes terminated by signals such as ``SIGKILL`` are now recognized as crashed,
+    allowing domain state and resources to be cleaned up instead of leaving
+    the domain reported as running.
 
 
 v12.9.0 (2026-11-02)
