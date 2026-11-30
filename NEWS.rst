@@ -13,6 +13,26 @@ v12.10.0 (unreleased)
 
 * **Security**
 
+  * CVE-2026-119151: Pre-auth NULL-deref crash via out-of-order SASL RPC
+
+    If a malicious client skips the SASL_START step and calls SASL_INIT
+    followed by SASL_STEP then both ``libvirtd`` and/or ``virtproxyd`` would
+    crash.
+
+    This can be triggered via RPC without any authentication.
+
+  * remote: Check if ``pageSizes`` and ``pageCounts`` are the same length in ``remoteDispatchNodeAllocPages()``
+
+    The ``virNodeAllocPages()`` API expects two arrays of the same length. But
+    a malicious client can send arrays of different lengths at RPC layer
+    causing the daemon to access unallocated memory, possibly leading to a crash.
+
+  * conf: Allow only one ``<cell/>`` in ``virDomainNumaDefParseXML()``
+
+    Specially crafted XML where guest NUMA nodes are duplicated, but with
+    different ``<cache/>`` specified, would cause libvirt to crash upon parsing
+    the XML.
+
 * **Removed features**
 
 * **New features**
@@ -45,6 +65,26 @@ v12.10.0 (unreleased)
     translation, PASID width, and Shared Virtual Memory (SVM) for the Intel
     IOMMU model. This is controlled via the new ``scalable_mode``, ``fsts``,
     ``pasid_bits``, and ``svm`` attributes of the ``<driver>`` element.
+
+  * qemu: Support vfio-pci per-device ATS attribute
+
+    Support the ``vfio-pci`` ATS attribute that can be used to control exposing
+    or masking a ``vfio-pci`` device's ATS extended capability in the PCIe
+    config space within the guest.
+
+  * conf: Fix race that stops all event delivery until daemon restart
+
+    Due to a locking issue, events delivery would be blocked if one thread
+    emitted an event while another thread deregistered events. This is now fixed.
+
+  * util: skip USB devices with an inaccessible device node
+
+    In some containers, the sysfs is bind mounted from the host and thus when
+    libvirt searches for a USB device it may be found (under
+    ``/sys/bus/usb/devices/``, but corresponding devfs representation may be
+    missing (``/dev/bus/usb/``). This made libvirt not drop disks/host devices
+    with ``startupPolicy='optional'`` but QEMU unable to open them. Libvirt now
+    checks that device is accessible via both paths.
 
 * **Improvements**
 
