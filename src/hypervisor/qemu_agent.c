@@ -353,9 +353,9 @@ qemuAgentIOWrite(qemuAgent *agent)
     if (!agent->msg || agent->msg->txOffset == agent->msg->txLength)
         return 0;
 
-    done = safewrite(agent->fd,
-                     agent->msg->txBuffer + agent->msg->txOffset,
-                     agent->msg->txLength - agent->msg->txOffset);
+    done = write(agent->fd, /* sc_avoid_write */
+                 agent->msg->txBuffer + agent->msg->txOffset,
+                 agent->msg->txLength - agent->msg->txOffset);
 
     if (done < 0) {
         if (errno == EAGAIN)
