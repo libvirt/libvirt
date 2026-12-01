@@ -8,7 +8,7 @@ the changes introduced by each of them.
 For a more fine-grained view, use the `git log`_.
 
 
-v12.10.0 (unreleased)
+v12.10.0 (2026-12-01)
 =====================
 
 * **Security**
@@ -32,8 +32,6 @@ v12.10.0 (unreleased)
     Specially crafted XML where guest NUMA nodes are duplicated, but with
     different ``<cache/>`` specified, would cause libvirt to crash upon parsing
     the XML.
-
-* **Removed features**
 
 * **New features**
 
