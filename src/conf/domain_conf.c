@@ -7962,6 +7962,7 @@ virDomainStorageSourceParse(xmlNodePtr node,
 
     case VIR_STORAGE_TYPE_BLOCK:
         src->path = virXMLPropString(node, "dev");
+        src->fdgroup = virXMLPropString(node, "fdgroup");
 
         if (virXMLPropTristateBool(node, "accept-read-only-dev",
                                    VIR_XML_PROP_NONE,
@@ -24494,6 +24495,7 @@ virDomainDiskSourceFormat(virBuffer *buf,
 
     case VIR_STORAGE_TYPE_BLOCK:
         virBufferEscapeString(&attrBuf, " dev='%s'", src->path);
+        virBufferEscapeString(&attrBuf, " fdgroup='%s'", src->fdgroup);
 
         if (src->block_accept_readonly_dev != VIR_TRISTATE_BOOL_ABSENT)
             virBufferAsprintf(&attrBuf, " accept-read-only-dev='%s'",

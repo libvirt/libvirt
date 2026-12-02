@@ -2045,6 +2045,7 @@
                 <ref name="deviceName"/>
               </choice>
             </attribute>
+            <ref name="fdgroup"/>
           </optional>
           <optional>
             <attribute name="accept-read-only-dev">

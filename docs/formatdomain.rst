@@ -3061,6 +3061,10 @@ paravirtualized driver is specified via the ``disk`` element.
       mode. This is useful for failover scenarios where the storage may be
       considered read-only by the host kernel but at failover the device will
       start accepting writes.
+
+      :since:`Since 13.0.0` ``block`` backed disks also support FD passing of
+      the backend via ``fdgroup`` with same semantics as described for
+      ``file``\ backend.
    ``dir``
       The ``dir`` attribute specifies the fully-qualified path to the directory
       to use as the disk. :since:`Since 0.7.5`
