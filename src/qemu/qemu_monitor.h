@@ -44,6 +44,8 @@ typedef enum {
     QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST
 } qemuMonitorEventPanicInfoType;
 
+VIR_ENUM_DECL(qemuMonitorEventPanicInfo);
+
 typedef struct _qemuMonitorEventPanicInfoHyperv qemuMonitorEventPanicInfoHyperv;
 struct _qemuMonitorEventPanicInfoHyperv {
     /* Hyper-V specific guest panic information (HV crash MSRs) */

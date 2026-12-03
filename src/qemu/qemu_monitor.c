@@ -192,6 +192,10 @@ VIR_ENUM_IMPL(qemuMonitorMemoryFailureAction,
               "ignore", "inject",
               "fatal", "reset");
 
+VIR_ENUM_IMPL(qemuMonitorEventPanicInfo,
+              QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST,
+              "none", "hyper-v", "s390", "tdx", "sev");
+
 static void
 qemuMonitorDispose(void *obj)
 {

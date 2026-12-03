@@ -718,15 +718,24 @@ static qemuMonitorEventPanicInfo *
 qemuMonitorJSONGuestPanicExtractInfo(virJSONValue *data)
 {
     const char *type = virJSONValueObjectGetString(data, "type");
+    int typeID = -1;
 
-    if (STREQ_NULLABLE(type, "hyper-v"))
+    if (type)
+        typeID = qemuMonitorEventPanicInfoTypeFromString(type);
+
+    switch ((qemuMonitorEventPanicInfoType)typeID) {
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_HYPERV:
         return qemuMonitorJSONGuestPanicExtractInfoHyperv(data);
-    else if (STREQ_NULLABLE(type, "s390"))
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390:
         return qemuMonitorJSONGuestPanicExtractInfoS390(data);
-    else if (STREQ_NULLABLE(type, "tdx"))
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_TDX:
         return qemuMonitorJSONGuestPanicExtractInfoTDX(data);
-    else if (STREQ_NULLABLE(type, "sev"))
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV:
         return qemuMonitorJSONGuestPanicExtractInfoSev(data);
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_NONE:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST:
+        break;
+    }
 
     virReportError(VIR_ERR_INTERNAL_ERROR,
                    _("unknown panic info type '%1$s'"), NULLSTR(type));
