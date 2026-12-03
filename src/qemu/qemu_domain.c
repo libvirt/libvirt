@@ -1990,6 +1990,7 @@ qemuDomainObjPrivateFree(void *data)
     virObjectUnref(priv->monConfig);
     g_free(priv->lockState);
     g_free(priv->origname);
+    qemuMonitorEventPanicInfoFree(priv->panicInfo);
 
     virChrdevFree(priv->devs);
 
@@ -2704,6 +2705,64 @@ qemuDomainObjPrivateXMLFormatSlirp(virBuffer *buf,
     return 0;
 }
 
+static void
+qemuDomainObjPrivateXMLFormatPanicInfo(virBuffer *buf,
+                                       qemuMonitorEventPanicInfo *info)
+{
+    g_auto(virBuffer) attrBuf = VIR_BUFFER_INITIALIZER;
+
+    if (!info)
+        return;
+
+    switch (info->type) {
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_HYPERV:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_TDX:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV:
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_NONE:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST:
+        return;
+    }
+
+    virBufferAsprintf(&attrBuf, " type='%s'",
+                      qemuMonitorEventPanicInfoTypeToString(info->type));
+
+    switch (info->type) {
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_HYPERV:
+        virBufferAsprintf(&attrBuf,
+                          " arg1='0x%llx' arg2='0x%llx' arg3='0x%llx'"
+                          " arg4='0x%llx' arg5='0x%llx'",
+                          info->data.hyperv.arg1, info->data.hyperv.arg2,
+                          info->data.hyperv.arg3, info->data.hyperv.arg4,
+                          info->data.hyperv.arg5);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390:
+        virBufferAsprintf(&attrBuf,
+                          " core='%u' psw-mask='0x%llx' psw-addr='0x%llx'",
+                          info->data.s390.core, info->data.s390.psw_mask,
+                          info->data.s390.psw_addr);
+        virBufferEscapeString(&attrBuf, " reason='%s'", info->data.s390.reason);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_TDX:
+        virBufferAsprintf(&attrBuf, " error-code='0x%x'",
+                          info->data.tdx.error_code);
+        virBufferEscapeString(&attrBuf, " message='%s'", info->data.tdx.message);
+        if (info->data.tdx.has_gpa)
+            virBufferAsprintf(&attrBuf, " gpa='0x%llx'", info->data.tdx.gpa);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV:
+        virBufferAsprintf(&attrBuf, " set='0x%x' code='0x%x'",
+                          info->data.sev.set, info->data.sev.code);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_NONE:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST:
+        break;
+    }
+
+    virXMLFormatElement(buf, "panic", &attrBuf, NULL);
+}
+
 static int
 qemuDomainObjPrivateXMLFormat(virBuffer *buf,
                               virDomainObj *vm)
@@ -2769,6 +2828,8 @@ qemuDomainObjPrivateXMLFormat(virBuffer *buf,
 
     if (priv->fakeReboot)
         virBufferAddLit(buf, "<fakereboot/>\n");
+
+    qemuDomainObjPrivateXMLFormatPanicInfo(buf, priv->panicInfo);
 
     if (priv->qemuDevices && *priv->qemuDevices) {
         char **tmp = priv->qemuDevices;
@@ -3330,6 +3391,81 @@ qemuDomainObjPrivateXMLParseSlirpFeatures(xmlNodePtr featuresNode,
     return 0;
 }
 
+static int
+qemuDomainObjPrivateXMLParsePanicInfo(qemuDomainObjPrivate *priv,
+                                      xmlXPathContextPtr ctxt)
+{
+    g_autoptr(qemuMonitorEventPanicInfo) info = NULL;
+    xmlNodePtr node;
+    unsigned int type;
+    int rc;
+
+    if (!(node = virXPathNode("./panic", ctxt)))
+        return 0;
+
+    if (virXMLPropEnum(node, "type", qemuMonitorEventPanicInfoTypeFromString,
+                       VIR_XML_PROP_REQUIRED | VIR_XML_PROP_NONZERO,
+                       &type) < 0)
+        goto invalid;
+
+    info = g_new0(qemuMonitorEventPanicInfo, 1);
+    info->type = type;
+
+    switch (info->type) {
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_HYPERV:
+        if (virXMLPropULongLong(node, "arg1", 0, VIR_XML_PROP_REQUIRED,
+                                &info->data.hyperv.arg1) < 0 ||
+            virXMLPropULongLong(node, "arg2", 0, VIR_XML_PROP_REQUIRED,
+                                &info->data.hyperv.arg2) < 0 ||
+            virXMLPropULongLong(node, "arg3", 0, VIR_XML_PROP_REQUIRED,
+                                &info->data.hyperv.arg3) < 0 ||
+            virXMLPropULongLong(node, "arg4", 0, VIR_XML_PROP_REQUIRED,
+                                &info->data.hyperv.arg4) < 0 ||
+            virXMLPropULongLong(node, "arg5", 0, VIR_XML_PROP_REQUIRED,
+                                &info->data.hyperv.arg5) < 0)
+            goto invalid;
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390:
+        if (virXMLPropUInt(node, "core", 10, VIR_XML_PROP_REQUIRED,
+                           &info->data.s390.core) < 0 ||
+            virXMLPropULongLong(node, "psw-mask", 0, VIR_XML_PROP_REQUIRED,
+                                &info->data.s390.psw_mask) < 0 ||
+            virXMLPropULongLong(node, "psw-addr", 0, VIR_XML_PROP_REQUIRED,
+                                &info->data.s390.psw_addr) < 0 ||
+            !(info->data.s390.reason = virXMLPropStringRequired(node, "reason")))
+            goto invalid;
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_TDX:
+        if (virXMLPropUInt(node, "error-code", 0, VIR_XML_PROP_REQUIRED,
+                           &info->data.tdx.error_code) < 0 ||
+            !(info->data.tdx.message = virXMLPropStringRequired(node, "message")))
+            goto invalid;
+        if ((rc = virXMLPropULongLong(node, "gpa", 0, VIR_XML_PROP_NONE,
+                                      &info->data.tdx.gpa)) < 0)
+            goto invalid;
+        info->data.tdx.has_gpa = rc == 1;
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV:
+        if (virXMLPropUInt(node, "set", 0, VIR_XML_PROP_REQUIRED,
+                           &info->data.sev.set) < 0 ||
+            virXMLPropUInt(node, "code", 0, VIR_XML_PROP_REQUIRED,
+                           &info->data.sev.code) < 0)
+            goto invalid;
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_NONE:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST:
+        goto invalid;
+    }
+
+    priv->panicInfo = g_steal_pointer(&info);
+    return 0;
+
+ invalid:
+    VIR_WARN("Ignoring invalid guest panic information in status XML");
+    virResetLastError();
+    return 0;
+}
+
 
 static int
 qemuDomainObjPrivateXMLParse(xmlXPathContextPtr ctxt,
@@ -3524,6 +3660,9 @@ qemuDomainObjPrivateXMLParse(xmlXPathContextPtr ctxt,
         return -1;
 
     if (qemuDomainObjPrivateXMLParseBackups(priv, ctxt) < 0)
+        return -1;
+
+    if (qemuDomainObjPrivateXMLParsePanicInfo(priv, ctxt) < 0)
         return -1;
 
     qemuDomainStorageIDReset(priv);

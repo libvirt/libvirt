@@ -135,6 +135,9 @@ struct _qemuDomainObjPrivate {
     bool fakeReset;
     bool pausedShutdown;
 
+    /* details of the last guest panic, if reported by QEMU */
+    qemuMonitorEventPanicInfo *panicInfo;
+
     unsigned long migMaxBandwidth;
     char *origname;
     int nbdPort; /* Port used for migration with NBD */

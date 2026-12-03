@@ -3760,11 +3760,13 @@ doCoreDumpToAutoDumpPath(virQEMUDriver *driver,
 }
 
 
+/* takes ownership of @panicInfo */
 static void
 processGuestPanicEvent(virQEMUDriver *driver,
                        virDomainObj *vm,
-                       qemuMonitorEventPanicInfo *info)
+                       qemuMonitorEventPanicInfo *panicInfo)
 {
+    g_autoptr(qemuMonitorEventPanicInfo) info = panicInfo;
     qemuDomainObjPrivate *priv = vm->privateData;
     virObjectEvent *event = NULL;
     bool removeInactive = false;
@@ -3787,6 +3789,9 @@ processGuestPanicEvent(virQEMUDriver *driver,
         if (msg && timestamp)
             qemuDomainLogAppendMessage(driver, vm, "%s: panic %s\n", timestamp, msg);
     }
+
+    qemuMonitorEventPanicInfoFree(priv->panicInfo);
+    priv->panicInfo = g_steal_pointer(&info);
 
     event = virDomainEventLifecycleNewFromObj(vm,
                                               VIR_DOMAIN_EVENT_CRASHED,
@@ -4412,7 +4417,7 @@ qemuProcessEventHandler(void *data,
         processWatchdogEvent(driver, vm, processEvent->action);
         break;
     case QEMU_PROCESS_EVENT_GUESTPANIC:
-        processGuestPanicEvent(driver, vm, processEvent->data);
+        processGuestPanicEvent(driver, vm, g_steal_pointer(&processEvent->data));
         break;
     case QEMU_PROCESS_EVENT_DEVICE_DELETED:
         processDeviceDeletedEvent(driver, vm, processEvent->data);

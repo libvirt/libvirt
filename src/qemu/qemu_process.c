@@ -458,6 +458,7 @@ qemuProcessFakeRebootViaRecreate(virDomainObj *vm, bool locked)
 {
     qemuDomainObjPrivate *priv = vm->privateData;
     virQEMUDriver *driver = priv->driver;
+    g_autoptr(qemuMonitorEventPanicInfo) panicInfo = NULL;
     virObjectEvent *event = NULL;
     int ret = -1;
 
@@ -473,6 +474,10 @@ qemuProcessFakeRebootViaRecreate(virDomainObj *vm, bool locked)
         qemuProcessEndStopJob(vm);
         goto cleanup;
     }
+
+    /* qemuProcessInit() clears the panic information, but the reboot must
+     * not lose it, same as with the reset based reboot */
+    panicInfo = g_steal_pointer(&priv->panicInfo);
 
     qemuProcessStop(vm, VIR_DOMAIN_SHUTOFF_DESTROYED, VIR_ASYNC_JOB_NONE, 0);
     virDomainAuditStop(vm, "destroyed");
@@ -502,6 +507,7 @@ qemuProcessFakeRebootViaRecreate(virDomainObj *vm, bool locked)
     }
 
     virDomainAuditStart(vm, "booted", true);
+    priv->panicInfo = g_steal_pointer(&panicInfo);
     event = virDomainEventLifecycleNewFromObj(vm,
                                               VIR_DOMAIN_EVENT_STARTED,
                                               VIR_DOMAIN_EVENT_STARTED_RECREATED);
@@ -6047,6 +6053,7 @@ qemuProcessInit(virQEMUDriver *driver,
     } else {
         vm->def->id = qemuDriverAllocateID(driver);
         qemuDomainSetFakeReboot(vm, false);
+        g_clear_pointer(&priv->panicInfo, qemuMonitorEventPanicInfoFree);
         virDomainObjSetState(vm, VIR_DOMAIN_PAUSED, VIR_DOMAIN_PAUSED_STARTING_UP);
 
         virInhibitorHold(driver->inhibitor);

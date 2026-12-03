@@ -276,6 +276,13 @@ mymain(void)
 
     DO_TEST_STATUS("memory-backing-dir");
 
+    DO_TEST_STATUS("panic-hyperv");
+    DO_TEST_STATUS("panic-invalid");
+    DO_TEST_STATUS("panic-s390");
+    DO_TEST_STATUS("panic-sev");
+    DO_TEST_STATUS("panic-tdx");
+    DO_TEST_STATUS("panic-tdx-nogpa");
+
     DO_TEST_STATUS("qcow2-data-file");
 
     DO_TEST_STATUS("virtiofs");
