@@ -39,6 +39,7 @@ typedef enum {
     QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_HYPERV,
     QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390,
     QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_TDX,
+    QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV,
 
     QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST
 } qemuMonitorEventPanicInfoType;
@@ -71,6 +72,13 @@ struct _qemuMonitorEventPanicInfoTDX {
     unsigned long long gpa;
 };
 
+typedef struct _qemuMonitorEventPanicInfoSev qemuMonitorEventPanicInfoSev;
+struct _qemuMonitorEventPanicInfoSev {
+    /* SEV specific guest panic information (GHCB MSR contents) */
+    unsigned int set;
+    unsigned int code;
+};
+
 typedef struct _qemuMonitorEventPanicInfo qemuMonitorEventPanicInfo;
 struct _qemuMonitorEventPanicInfo {
     qemuMonitorEventPanicInfoType type;
@@ -78,6 +86,7 @@ struct _qemuMonitorEventPanicInfo {
         qemuMonitorEventPanicInfoHyperv hyperv;
         qemuMonitorEventPanicInfoS390 s390;
         qemuMonitorEventPanicInfoTDX tdx;
+        qemuMonitorEventPanicInfoSev sev;
     } data;
 };
 

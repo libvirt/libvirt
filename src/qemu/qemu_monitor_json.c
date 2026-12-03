@@ -698,6 +698,23 @@ qemuMonitorJSONGuestPanicExtractInfoTDX(virJSONValue *data)
 
 
 static qemuMonitorEventPanicInfo *
+qemuMonitorJSONGuestPanicExtractInfoSev(virJSONValue *data)
+{
+    g_autoptr(qemuMonitorEventPanicInfo) ret = g_new0(qemuMonitorEventPanicInfo, 1);
+
+    ret->type = QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV;
+
+    if (virJSONValueObjectGetNumberUint(data, "set", &ret->data.sev.set) < 0 ||
+        virJSONValueObjectGetNumberUint(data, "code", &ret->data.sev.code) < 0) {
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("malformed SEV panic data"));
+        return NULL;
+    }
+
+    return g_steal_pointer(&ret);
+}
+
+
+static qemuMonitorEventPanicInfo *
 qemuMonitorJSONGuestPanicExtractInfo(virJSONValue *data)
 {
     const char *type = virJSONValueObjectGetString(data, "type");
@@ -708,6 +725,8 @@ qemuMonitorJSONGuestPanicExtractInfo(virJSONValue *data)
         return qemuMonitorJSONGuestPanicExtractInfoS390(data);
     else if (STREQ_NULLABLE(type, "tdx"))
         return qemuMonitorJSONGuestPanicExtractInfoTDX(data);
+    else if (STREQ_NULLABLE(type, "sev"))
+        return qemuMonitorJSONGuestPanicExtractInfoSev(data);
 
     virReportError(VIR_ERR_INTERNAL_ERROR,
                    _("unknown panic info type '%1$s'"), NULLSTR(type));

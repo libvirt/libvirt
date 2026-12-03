@@ -3907,6 +3907,11 @@ qemuMonitorGuestPanicEventInfoFormatMsg(qemuMonitorEventPanicInfo *info)
                                    info->data.tdx.error_code,
                                    info->data.tdx.message);
         break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV:
+        return g_strdup_printf("sev: set='0x%x' code='0x%x'",
+                               info->data.sev.set,
+                               info->data.sev.code);
+        break;
     case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_NONE:
     case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST:
         break;
@@ -3931,6 +3936,7 @@ qemuMonitorEventPanicInfoFree(qemuMonitorEventPanicInfo *info)
         break;
     case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_NONE:
     case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_HYPERV:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV:
     case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST:
         break;
     }
