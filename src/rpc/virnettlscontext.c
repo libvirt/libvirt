@@ -42,10 +42,18 @@
 
 VIR_LOG_INIT("rpc.nettlscontext");
 
+typedef struct _virNetTLSContextCred virNetTLSContextCred;
+struct _virNetTLSContextCred {
+    virObject parent;
+
+    gnutls_certificate_credentials_t x509cred;
+};
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(virNetTLSContextCred, virObjectUnref);
+
 struct _virNetTLSContext {
     virObjectLockable parent;
 
-    gnutls_certificate_credentials_t x509cred;
+    virNetTLSContextCred *cred;
 
     bool isServer;
     bool requireValidCert;
@@ -67,14 +75,19 @@ struct _virNetTLSSession {
     char *x509dname;
 };
 
+static virClass *virNetTLSContextCredClass;
 static virClass *virNetTLSContextClass;
 static virClass *virNetTLSSessionClass;
+static void virNetTLSContextCredDispose(void *obj);
 static void virNetTLSContextDispose(void *obj);
 static void virNetTLSSessionDispose(void *obj);
 
 
 static int virNetTLSContextOnceInit(void)
 {
+    if (!VIR_CLASS_NEW(virNetTLSContextCred, virClassForObject()))
+        return -1;
+
     if (!VIR_CLASS_NEW(virNetTLSContext, virClassForObjectLockable()))
         return -1;
 
@@ -94,17 +107,53 @@ static void virNetTLSLog(int level G_GNUC_UNUSED,
 }
 
 
-static int virNetTLSContextLoadCredentials(virNetTLSContext *ctxt,
-                                           const char *cacert,
-                                           const char *cacrl,
-                                           const char *const *certs,
-                                           const char *const *keys)
+static void virNetTLSContextCredDispose(void *obj)
+{
+    virNetTLSContextCred *cred = obj;
+
+    gnutls_certificate_free_credentials(cred->x509cred);
+}
+
+
+static virNetTLSContextCred *virNetTLSContextCredNew(void)
+{
+    virNetTLSContextCred *cred;
+    int err;
+
+    if (!(cred = virObjectNew(virNetTLSContextCredClass)))
+        return NULL;
+
+    err = gnutls_certificate_allocate_credentials(&cred->x509cred);
+    if (err) {
+        /* While gnutls_certificate_allocate_credentials frees any
+         * partially allocated credentials struct, it does not set
+         * the returned pointer back to NULL.
+         */
+        cred->x509cred = NULL;
+
+        virReportError(VIR_ERR_SYSTEM_ERROR,
+                       _("Unable to allocate x509 credentials: %1$s"),
+                       gnutls_strerror(err));
+        virObjectUnref(cred);
+        return NULL;
+    }
+
+    return cred;
+}
+
+
+static int
+virNetTLSContextLoadCredentials(gnutls_certificate_credentials_t x509cred,
+                                const char *cacert,
+                                const char *cacrl,
+                                const char *const *certs,
+                                const char *const *keys)
 {
     int err;
     size_t i;
 
     VIR_DEBUG("loading CA cert from %s", cacert);
-    err = gnutls_certificate_set_x509_trust_file(ctxt->x509cred,
+    err = gnutls_certificate_set_x509_trust_file(x509cred,
                                                  cacert,
                                                  GNUTLS_X509_FMT_PEM);
     if (err < 0) {
@@ -116,7 +165,7 @@ static int virNetTLSContextLoadCredentials(virNetTLSContext *ctxt,
 
     if (cacrl) {
         VIR_DEBUG("loading CRL from %s", cacrl);
-        err = gnutls_certificate_set_x509_crl_file(ctxt->x509cred,
+        err = gnutls_certificate_set_x509_crl_file(x509cred,
                                                    cacrl,
                                                    GNUTLS_X509_FMT_PEM);
         if (err < 0) {
@@ -131,7 +180,7 @@ static int virNetTLSContextLoadCredentials(virNetTLSContext *ctxt,
 
     for (i = 0; certs[i] != NULL && keys[i] != NULL; i++) {
         VIR_DEBUG("loading cert and key from %s and %s", certs[i], keys[i]);
-        err = gnutls_certificate_set_x509_key_file(ctxt->x509cred,
+        err = gnutls_certificate_set_x509_key_file(x509cred,
                                                    certs[i], keys[i],
                                                    GNUTLS_X509_FMT_PEM);
         if (err < 0) {
@@ -157,7 +206,6 @@ static virNetTLSContext *virNetTLSContextNew(const char *cacert,
                                              bool isServer)
 {
     virNetTLSContext *ctxt;
-    int err;
     g_autofree char *certlist = certs ? g_strjoinv(", ", (char **)certs) : NULL;
     g_autofree char *keylist = keys ? g_strjoinv(", ", (char **)keys) : NULL;
     g_autofree char *acllist = x509dnACL ? g_strjoinv(", ", (char **)x509dnACL) : NULL;
@@ -176,26 +224,14 @@ static virNetTLSContext *virNetTLSContextNew(const char *cacert,
 
     ctxt->priority = g_strdup(priority);
 
-    err = gnutls_certificate_allocate_credentials(&ctxt->x509cred);
-    if (err) {
-        /* While gnutls_certificate_credentials_t will free any
-         * partially allocated credentials struct, it does not
-         * set the returned pointer back to NULL after it is
-         * freed in an error path.
-         */
-        ctxt->x509cred = NULL;
-
-        virReportError(VIR_ERR_SYSTEM_ERROR,
-                       _("Unable to allocate x509 credentials: %1$s"),
-                       gnutls_strerror(err));
+    if (!(ctxt->cred = virNetTLSContextCredNew()))
         goto error;
-    }
 
     if (sanityCheckCert &&
         virNetTLSCertSanityCheck(isServer, cacert, certs) < 0)
         goto error;
 
-    if (virNetTLSContextLoadCredentials(ctxt, cacert, cacrl,
+    if (virNetTLSContextLoadCredentials(ctxt->cred->x509cred, cacert, cacrl,
                                         certs, keys) < 0)
         goto error;
 
@@ -336,45 +372,35 @@ virNetTLSContext *virNetTLSContextNewServer(const char *cacert,
 int virNetTLSContextReloadForServer(virNetTLSContext *ctxt,
                                     bool tryUserPkiPath)
 {
-    gnutls_certificate_credentials_t x509credBak;
-    int err;
+    g_autoptr(virNetTLSContextCred) cred = NULL;
+    virNetTLSContextCred *credBak;
     g_autofree char *cacert = NULL;
     g_autofree char *cacrl = NULL;
     g_auto(GStrv) certs = NULL;
     g_auto(GStrv) keys = NULL;
 
-    x509credBak = g_steal_pointer(&ctxt->x509cred);
-
     if (virNetTLSContextLocateCredentials(NULL, tryUserPkiPath, true,
                                           &cacert, &cacrl, &certs, &keys))
-        goto error;
+        return -1;
 
-    err = gnutls_certificate_allocate_credentials(&ctxt->x509cred);
-    if (err) {
-        virReportError(VIR_ERR_SYSTEM_ERROR,
-                       _("Unable to allocate x509 credentials: %1$s"),
-                       gnutls_strerror(err));
-        goto error;
-    }
+    if (!(cred = virNetTLSContextCredNew()))
+        return -1;
 
     if (virNetTLSCertSanityCheck(true, cacert,
                                  (const char *const *)certs))
-        goto error;
+        return -1;
 
-    if (virNetTLSContextLoadCredentials(ctxt, cacert, cacrl,
+    if (virNetTLSContextLoadCredentials(cred->x509cred, cacert, cacrl,
                                         (const char *const *)certs,
                                         (const char *const *)keys))
-        goto error;
+       return -1;
 
-    gnutls_certificate_free_credentials(x509credBak);
+    credBak = g_steal_pointer(&ctxt->cred);
+    ctxt->cred = g_steal_pointer(&cred);
+
+    virObjectUnref(credBak);
 
     return 0;
-
- error:
-    if (ctxt->x509cred)
-        gnutls_certificate_free_credentials(ctxt->x509cred);
-    ctxt->x509cred = x509credBak;
-    return -1;
 }
 
 
@@ -541,7 +567,7 @@ void virNetTLSContextDispose(void *obj)
           "ctxt=%p", ctxt);
 
     g_free(ctxt->priority);
-    gnutls_certificate_free_credentials(ctxt->x509cred);
+    virObjectUnref(ctxt->cred);
 }
 
 
@@ -579,6 +605,7 @@ virNetTLSSession *virNetTLSSessionNew(virNetTLSContext *ctxt,
     virNetTLSSession *sess;
     int err;
     const char *priority;
+    gnutls_certificate_credentials_t x509cred;
 
     VIR_DEBUG("ctxt=%p hostname=%s isServer=%d",
               ctxt, NULLSTR(hostname), ctxt->isServer);
@@ -610,9 +637,13 @@ virNetTLSSession *virNetTLSSessionNew(virNetTLSContext *ctxt,
         goto error;
     }
 
+    virObjectLock(ctxt);
+    x509cred = ctxt->cred->x509cred;
+    virObjectUnlock(ctxt);
+
     if ((err = gnutls_credentials_set(sess->session,
                                       GNUTLS_CRD_CERTIFICATE,
-                                      ctxt->x509cred)) != 0) {
+                                      x509cred)) != 0) {
         virReportError(VIR_ERR_SYSTEM_ERROR,
                        _("Failed set TLS x509 credentials: %1$s"),
                        gnutls_strerror(err));
