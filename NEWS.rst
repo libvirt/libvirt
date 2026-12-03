@@ -17,6 +17,14 @@ v13.0.0 (unreleased)
 
 * **New features**
 
+  * qemu: report guest panic information in domain stats
+
+    The new ``VIR_DOMAIN_STATS_PANIC`` group of ``virConnectGetAllDomainStats``
+    (``virsh domstats --panic``) reports the details provided by QEMU about
+    the last guest panic, such as the Hyper-V crash parameters, the s390 PSW,
+    the TDX error or the SEV reason code. Previously they were only written
+    to the domain log.
+
 * **Improvements**
 
 * **Bug fixes**
