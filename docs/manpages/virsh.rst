@@ -2618,7 +2618,7 @@ domstats
 
    domstats [--raw] [--enforce] [--backing] [--nowait] [--state]
       [--cpu-total] [--balloon] [--vcpu] [--interface]
-      [--block] [--perf] [--iothread] [--memory] [--dirtyrate] [--vm]
+      [--block] [--perf] [--iothread] [--memory] [--dirtyrate] [--vm] [--panic]
       [[--list-active] [--list-inactive]
        [--list-persistent] [--list-transient] [--list-running]y
        [--list-paused] [--list-shutoff] [--list-other]] | [domain ...]
@@ -2638,7 +2638,7 @@ The individual statistics groups are selectable via specific flags. By
 default all supported statistics groups are returned. Supported
 statistics groups flags are: *--state*, *--cpu-total*, *--balloon*,
 *--vcpu*, *--interface*, *--block*, *--perf*, *--iothread*, *--memory*,
-*--dirtyrate*, *--vm*.
+*--dirtyrate*, *--vm*, *--panic*.
 
 Note that - depending on the hypervisor type and version or the domain state
 - not all of the following statistics may be returned.
@@ -2972,6 +2972,24 @@ The statistics in this group have the following naming scheme:
  source will be present in further versions of the hypervisor, or that
  naming or meaning will stay consistent. Changes to existing fields,
  however, are expected to be rare.
+
+*--panic* returns the details of the last guest panic, if the hypervisor
+provided any. They are preserved across guest reboots and crash restarts,
+and are only cleared when the domain is started.
+
+* ``panic.type`` - the type of panic information
+  (``hyper-v``/``s390``/``tdx``/``sev``)
+* ``panic.hyper-v.arg1`` .. ``panic.hyper-v.arg5`` - Hyper-V crash parameters
+* ``panic.s390.core`` - the s390 CPU core that triggered the panic
+* ``panic.s390.psw_mask`` - the s390 program status word mask
+* ``panic.s390.psw_addr`` - the s390 program status word address
+* ``panic.s390.reason`` - the reason of the s390 panic
+* ``panic.tdx.error_code`` - the error code reported by the TDX guest
+* ``panic.tdx.message`` - the error message reported by the TDX guest
+* ``panic.tdx.gpa`` - the guest physical address of a page holding
+  additional error information, if provided
+* ``panic.sev.set`` - the AMD SEV reason code set provided by the guest
+* ``panic.sev.code`` - the AMD SEV reason code provided by the guest
 
 Selecting a specific statistics groups doesn't guarantee that the
 daemon supports the selected group of stats. Flag *--enforce*

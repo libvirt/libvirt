@@ -48,6 +48,7 @@ test
 --memory
 --dirtyrate
 --vm
+--panic
 --list-active
 --list-inactive
 --list-persistent
