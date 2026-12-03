@@ -69,6 +69,7 @@ struct _virNetTLSSession {
     bool isServer;
     char *hostname;
     gnutls_session_t session;
+    virNetTLSContextCred *cred;
     virNetTLSSessionWriteFunc writeFunc;
     virNetTLSSessionReadFunc readFunc;
     void *opaque;
@@ -605,7 +606,6 @@ virNetTLSSession *virNetTLSSessionNew(virNetTLSContext *ctxt,
     virNetTLSSession *sess;
     int err;
     const char *priority;
-    gnutls_certificate_credentials_t x509cred;
 
     VIR_DEBUG("ctxt=%p hostname=%s isServer=%d",
               ctxt, NULLSTR(hostname), ctxt->isServer);
@@ -638,12 +638,17 @@ virNetTLSSession *virNetTLSSessionNew(virNetTLSContext *ctxt,
     }
 
     virObjectLock(ctxt);
-    x509cred = ctxt->cred->x509cred;
+    sess->cred = virObjectRef(ctxt->cred);
     virObjectUnlock(ctxt);
+    if (!sess->cred) {
+        virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
+                       _("TLS context has no credentials"));
+        goto error;
+    }
 
     if ((err = gnutls_credentials_set(sess->session,
                                       GNUTLS_CRD_CERTIFICATE,
-                                      x509cred)) != 0) {
+                                      sess->cred->x509cred)) != 0) {
         virReportError(VIR_ERR_SYSTEM_ERROR,
                        _("Failed set TLS x509 credentials: %1$s"),
                        gnutls_strerror(err));
@@ -840,6 +845,7 @@ void virNetTLSSessionDispose(void *obj)
     g_free(sess->x509dname);
     g_free(sess->hostname);
     gnutls_deinit(sess->session);
+    virObjectUnref(sess->cred);
 }
 
 /*
