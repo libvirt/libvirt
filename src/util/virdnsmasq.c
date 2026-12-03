@@ -212,7 +212,7 @@ addnhostsSave(dnsmasqAddnHostsfile *addnhostsfile)
     }
 
     return virFileRewrite(addnhostsfile->path,
-                          0600, -1, -1,
+                          0644, -1, -1,
                           addnhostsWrite,
                           addnhostsfile);
 }
@@ -366,7 +366,7 @@ hostsfileSave(dnsmasqHostsfile *hostsfile)
     }
 
     return virFileRewrite(hostsfile->path,
-                          0600, -1, -1,
+                          0644, -1, -1,
                           hostsfileWrite,
                           hostsfile);
 }
