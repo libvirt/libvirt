@@ -4595,6 +4595,156 @@ struct _virDomainStatsRecord {
 # define VIR_DOMAIN_STATS_VM_PREFIX "vm."
 
 /**
+ * VIR_DOMAIN_STATS_PANIC_TYPE:
+ *
+ * The type of the guest panic information as a string. The currently
+ * known values are 'hyper-v', 's390', 'tdx' and 'sev'. More values may
+ * be added if hypervisors report new panic information types, so
+ * clients must ignore types they do not know. The other
+ * VIR_DOMAIN_STATS_PANIC_* fields reported depend on this type.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_TYPE "panic.type"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_HYPERV_ARG1:
+ *
+ * The first Hyper-V crash parameter (HV_X64_MSR_CRASH_P0), usually the
+ * guest bug check code, as unsigned long long.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_HYPERV_ARG1 "panic.hyper-v.arg1"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_HYPERV_ARG2:
+ *
+ * The second Hyper-V crash parameter (HV_X64_MSR_CRASH_P1) as unsigned
+ * long long.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_HYPERV_ARG2 "panic.hyper-v.arg2"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_HYPERV_ARG3:
+ *
+ * The third Hyper-V crash parameter (HV_X64_MSR_CRASH_P2) as unsigned
+ * long long.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_HYPERV_ARG3 "panic.hyper-v.arg3"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_HYPERV_ARG4:
+ *
+ * The fourth Hyper-V crash parameter (HV_X64_MSR_CRASH_P3) as unsigned
+ * long long.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_HYPERV_ARG4 "panic.hyper-v.arg4"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_HYPERV_ARG5:
+ *
+ * The fifth Hyper-V crash parameter (HV_X64_MSR_CRASH_P4) as unsigned
+ * long long.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_HYPERV_ARG5 "panic.hyper-v.arg5"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_S390_CORE:
+ *
+ * The s390 CPU core that triggered the panic as unsigned int.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_S390_CORE "panic.s390.core"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_S390_PSW_MASK:
+ *
+ * The s390 program status word mask at the time of the panic as unsigned
+ * long long.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_S390_PSW_MASK "panic.s390.psw_mask"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_S390_PSW_ADDR:
+ *
+ * The s390 program status word address at the time of the panic as
+ * unsigned long long.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_S390_PSW_ADDR "panic.s390.psw_addr"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_S390_REASON:
+ *
+ * The reason of the s390 panic as a string, as reported by the hypervisor.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_S390_REASON "panic.s390.reason"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_TDX_ERROR_CODE:
+ *
+ * The error code reported by the TDX guest as unsigned int.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_TDX_ERROR_CODE "panic.tdx.error_code"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_TDX_MESSAGE:
+ *
+ * The error message reported by the TDX guest as a string.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_TDX_MESSAGE "panic.tdx.message"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_TDX_GPA:
+ *
+ * The guest physical address of a page holding additional error
+ * information as unsigned long long. Only present if provided by the
+ * TDX guest.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_TDX_GPA "panic.tdx.gpa"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_SEV_SET:
+ *
+ * The set of the AMD SEV reason code provided by the guest in the
+ * termination request, as unsigned int.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_SEV_SET "panic.sev.set"
+
+/**
+ * VIR_DOMAIN_STATS_PANIC_SEV_CODE:
+ *
+ * The AMD SEV reason code provided by the guest in the termination
+ * request, as unsigned int.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_STATS_PANIC_SEV_CODE "panic.sev.code"
+
+/**
  * virDomainStatsTypes:
  *
  * Since: 1.2.8
@@ -4611,6 +4761,7 @@ typedef enum {
     VIR_DOMAIN_STATS_MEMORY = (1 << 8), /* return domain memory info (Since: 6.0.0) */
     VIR_DOMAIN_STATS_DIRTYRATE = (1 << 9), /* return domain dirty rate info (Since: 7.2.0) */
     VIR_DOMAIN_STATS_VM = (1 << 10), /* return vm info (Since: 8.9.0) */
+    VIR_DOMAIN_STATS_PANIC = (1 << 11), /* return guest panic info (Since: 13.0.0) */
 } virDomainStatsTypes;
 
 /**

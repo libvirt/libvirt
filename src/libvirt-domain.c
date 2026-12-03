@@ -12542,6 +12542,16 @@ virConnectGetDomainCapabilities(virConnectPtr conn,
  *      naming or meaning will stay consistent. Changes to existing fields,
  *      however, are expected to be rare.
  *
+ * VIR_DOMAIN_STATS_PANIC:
+ *     Return the details of the last guest panic, if the hypervisor provided
+ *     any. The information is preserved across guest reboots and restarts
+ *     performed for an on_crash action, and is only cleared when the domain
+ *     is started, so it may also be reported for an inactive domain which was
+ *     stopped by an on_crash action. Nothing is reported if the guest did not
+ *     panic, or if the panic came without details.
+ *     The VIR_DOMAIN_STATS_PANIC_* constants define the known typed
+ *     parameter keys.
+ *
  * Note that entire stats groups or individual stat fields may be missing from
  * the output in case they are not supported by the given hypervisor, are not
  * applicable for the current state of the guest domain, or their retrieval
