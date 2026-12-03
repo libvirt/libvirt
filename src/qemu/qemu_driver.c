@@ -18758,6 +18758,66 @@ qemuDomainGetStatsDirtyRate(virQEMUDriver *driver G_GNUC_UNUSED,
 
 
 static void
+qemuDomainGetStatsPanic(virQEMUDriver *driver G_GNUC_UNUSED,
+                        virDomainObj *dom,
+                        virTypedParamList *params,
+                        unsigned int privflags G_GNUC_UNUSED)
+{
+    qemuDomainObjPrivate *priv = dom->privateData;
+    qemuMonitorEventPanicInfo *info = priv->panicInfo;
+
+    if (!info)
+        return;
+
+    virTypedParamListAddString(params,
+                               qemuMonitorEventPanicInfoTypeToString(info->type),
+                               VIR_DOMAIN_STATS_PANIC_TYPE);
+
+    switch (info->type) {
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_HYPERV:
+        virTypedParamListAddULLong(params, info->data.hyperv.arg1,
+                                   VIR_DOMAIN_STATS_PANIC_HYPERV_ARG1);
+        virTypedParamListAddULLong(params, info->data.hyperv.arg2,
+                                   VIR_DOMAIN_STATS_PANIC_HYPERV_ARG2);
+        virTypedParamListAddULLong(params, info->data.hyperv.arg3,
+                                   VIR_DOMAIN_STATS_PANIC_HYPERV_ARG3);
+        virTypedParamListAddULLong(params, info->data.hyperv.arg4,
+                                   VIR_DOMAIN_STATS_PANIC_HYPERV_ARG4);
+        virTypedParamListAddULLong(params, info->data.hyperv.arg5,
+                                   VIR_DOMAIN_STATS_PANIC_HYPERV_ARG5);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390:
+        virTypedParamListAddUInt(params, info->data.s390.core,
+                                 VIR_DOMAIN_STATS_PANIC_S390_CORE);
+        virTypedParamListAddULLong(params, info->data.s390.psw_mask,
+                                   VIR_DOMAIN_STATS_PANIC_S390_PSW_MASK);
+        virTypedParamListAddULLong(params, info->data.s390.psw_addr,
+                                   VIR_DOMAIN_STATS_PANIC_S390_PSW_ADDR);
+        virTypedParamListAddString(params, info->data.s390.reason,
+                                   VIR_DOMAIN_STATS_PANIC_S390_REASON);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_TDX:
+        virTypedParamListAddUInt(params, info->data.tdx.error_code,
+                                 VIR_DOMAIN_STATS_PANIC_TDX_ERROR_CODE);
+        virTypedParamListAddString(params, info->data.tdx.message,
+                                   VIR_DOMAIN_STATS_PANIC_TDX_MESSAGE);
+        if (info->data.tdx.has_gpa)
+            virTypedParamListAddULLong(params, info->data.tdx.gpa,
+                                       VIR_DOMAIN_STATS_PANIC_TDX_GPA);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_SEV:
+        virTypedParamListAddUInt(params, info->data.sev.set,
+                                 VIR_DOMAIN_STATS_PANIC_SEV_SET);
+        virTypedParamListAddUInt(params, info->data.sev.code,
+                                 VIR_DOMAIN_STATS_PANIC_SEV_CODE);
+        break;
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_NONE:
+    case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_LAST:
+        break;
+    }
+}
+
+static void
 qemuDomainGetStatsVm(virQEMUDriver *driver G_GNUC_UNUSED,
                      virDomainObj *dom,
                      virTypedParamList *params,
@@ -18825,6 +18885,7 @@ static struct qemuDomainGetStatsWorker qemuDomainGetStatsWorkers[] = {
     { qemuDomainGetStatsMemory, VIR_DOMAIN_STATS_MEMORY, false, NULL },
     { qemuDomainGetStatsDirtyRate, VIR_DOMAIN_STATS_DIRTYRATE, true, queryDirtyRateRequired },
     { qemuDomainGetStatsVm, VIR_DOMAIN_STATS_VM, true, queryVmRequired },
+    { qemuDomainGetStatsPanic, VIR_DOMAIN_STATS_PANIC, false, NULL },
     { NULL, 0, false, NULL }
 };
 
