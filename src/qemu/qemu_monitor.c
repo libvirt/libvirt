@@ -3890,7 +3890,7 @@ qemuMonitorGuestPanicEventInfoFormatMsg(qemuMonitorEventPanicInfo *info)
                                info->data.hyperv.arg5);
         break;
     case QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390:
-        return g_strdup_printf("s390: core='%d' psw-mask='0x%016llx' psw-addr='0x%016llx' reason='%s'",
+        return g_strdup_printf("s390: core='%u' psw-mask='0x%016llx' psw-addr='0x%016llx' reason='%s'",
                                info->data.s390.core,
                                info->data.s390.psw_mask,
                                info->data.s390.psw_addr,

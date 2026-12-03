@@ -640,7 +640,7 @@ static qemuMonitorEventPanicInfo *
 qemuMonitorJSONGuestPanicExtractInfoS390(virJSONValue *data)
 {
     g_autoptr(qemuMonitorEventPanicInfo) ret = NULL;
-    int core;
+    unsigned int core;
     unsigned long long psw_mask, psw_addr;
     const char *reason = NULL;
 
@@ -648,7 +648,7 @@ qemuMonitorJSONGuestPanicExtractInfoS390(virJSONValue *data)
 
     ret->type = QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_S390;
 
-    if (virJSONValueObjectGetNumberInt(data, "core", &core) < 0 ||
+    if (virJSONValueObjectGetNumberUint(data, "core", &core) < 0 ||
         virJSONValueObjectGetNumberUlong(data, "psw-mask", &psw_mask) < 0 ||
         virJSONValueObjectGetNumberUlong(data, "psw-addr", &psw_addr) < 0 ||
         !(reason = virJSONValueObjectGetString(data, "reason"))) {
@@ -670,7 +670,7 @@ static qemuMonitorEventPanicInfo *
 qemuMonitorJSONGuestPanicExtractInfoTDX(virJSONValue *data)
 {
     g_autoptr(qemuMonitorEventPanicInfo) ret = NULL;
-    int error_code;
+    unsigned int error_code;
     unsigned long long gpa = 0;
     const char *message = NULL;
     bool has_gpa;
@@ -680,7 +680,7 @@ qemuMonitorJSONGuestPanicExtractInfoTDX(virJSONValue *data)
     ret->type = QEMU_MONITOR_EVENT_PANIC_INFO_TYPE_TDX;
     has_gpa = virJSONValueObjectHasKey(data, "gpa");
 
-    if (virJSONValueObjectGetNumberInt(data, "error-code", &error_code) < 0 ||
+    if (virJSONValueObjectGetNumberUint(data, "error-code", &error_code) < 0 ||
         !(message = virJSONValueObjectGetString(data, "message")) ||
         (has_gpa && virJSONValueObjectGetNumberUlong(data, "gpa", &gpa) < 0)) {
         virReportError(VIR_ERR_INTERNAL_ERROR, "%s", _("malformed TDX panic data"));

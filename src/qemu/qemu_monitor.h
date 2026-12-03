@@ -57,7 +57,7 @@ struct _qemuMonitorEventPanicInfoHyperv {
 typedef struct _qemuMonitorEventPanicInfoS390 qemuMonitorEventPanicInfoS390;
 struct _qemuMonitorEventPanicInfoS390 {
     /* S390 specific guest panic information */
-    int core;
+    unsigned int core;
     unsigned long long psw_mask;
     unsigned long long psw_addr;
     char *reason;
@@ -66,7 +66,7 @@ struct _qemuMonitorEventPanicInfoS390 {
 typedef struct _qemuMonitorEventPanicInfoTDX qemuMonitorEventPanicInfoTDX;
 struct _qemuMonitorEventPanicInfoTDX {
     /* TDX specific guest panic information */
-    int error_code;
+    unsigned int error_code;
     char *message;
     bool has_gpa;
     unsigned long long gpa;
