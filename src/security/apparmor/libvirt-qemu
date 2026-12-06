@@ -208,6 +208,10 @@
 
   # support for passt network back-end
   /usr/bin/passt Cx -> passt,
+  # Allow QEMU to connect to passt sockets. A per-VM rule would be
+  # preferable, but virt-aa-helper does not know the net alias at
+  # domain start and is not invoked on hotplug.
+  /run/libvirt/qemu/passt/*.socket rw,
 
   profile passt flags=(attach_disconnected) {
     /usr/bin/passt rm,
