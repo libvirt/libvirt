@@ -210,7 +210,7 @@
   /usr/bin/passt Cx -> passt,
 
   profile passt flags=(attach_disconnected) {
-    /usr/bin/passt r,
+    /usr/bin/passt rm,
 
     signal (receive) set=("term") peer=/usr/sbin/libvirtd,
     signal (receive) set=("term") peer=libvirtd,
