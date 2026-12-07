@@ -44,6 +44,11 @@ of the file depends on the connection URI, as follows:
 If ``$XDG_CONFIG_HOME`` is not set in the environment, it defaults to
 ``$HOME/.config``.
 
+Persistent domain definitions are stored in ``/etc/libvirt/ch`` for
+``ch:///system`` and in ``$XDG_CONFIG_HOME/libvirt/ch`` for ``ch:///session``.
+The driver stores active domain status in its runtime directory and uses it
+to reconnect to guests after a daemon restart.
+
 Example guest domain XML configurations
 ---------------------------------------
 
