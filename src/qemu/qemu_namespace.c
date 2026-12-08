@@ -278,7 +278,8 @@ qemuDomainSetupDiskOne(virStorageSource *src,
         GSList *targetPaths = NULL;
 
         if (virStorageSourceIsEmpty(src) ||
-            !virStorageSourceIsLocalStorage(src)) {
+            !virStorageSourceIsLocalStorage(src) ||
+            virStorageSourceIsFD(src)) {
             /* Not creating device. Just continue. */
             return 0;
         }
