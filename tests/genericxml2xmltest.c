@@ -265,6 +265,7 @@ mymain(void)
     DO_TEST_BACKUP("backup-pull-seclabel");
     DO_TEST_BACKUP("backup-pull-encrypted");
     DO_TEST_BACKUP("backup-push");
+    DO_TEST_BACKUP("backup-push-fd");
     DO_TEST_BACKUP("backup-push-seclabel");
     DO_TEST_BACKUP("backup-push-encrypted");
     DO_TEST_BACKUP("backup-push-sparsify");
