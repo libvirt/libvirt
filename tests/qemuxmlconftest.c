@@ -1746,6 +1746,8 @@ mymain(void)
                                   ARG_FD_GROUP, "blockfd", false, 2,
                                   ARG_FD_GROUP, "cdimage-ro", false, 1,
                                   ARG_FD_GROUP, "cdimage-rw", true, 1,
+                                  ARG_FD_GROUP, "datafile-file", false, 2,
+                                  ARG_FD_GROUP, "datafile-block", false, 2,
                                   ARG_FD_GROUP, "raw-rw-base", true, 1,
                                   ARG_FD_GROUP, "testgroup6", false, 2);
 
