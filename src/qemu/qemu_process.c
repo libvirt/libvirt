@@ -8795,12 +8795,14 @@ qemuProcessRefreshDisks(virDomainObj *vm,
         struct qemuDomainDiskInfo *info;
         const char *entryname = disk->info.alias;
 
-        /* At cold boot, assume cdroms have closed trays and skip the detection. */
-        if (disk->device == VIR_DOMAIN_DISK_DEVICE_CDROM)
-            disk->tray_status = VIR_DOMAIN_DISK_TRAY_CLOSED;
+        /* 'table' is NULL only on cold boot */
+        if (!table) {
+            /* At cold boot, assume cdroms have closed trays and skip the detection. */
+            if (disk->device == VIR_DOMAIN_DISK_DEVICE_CDROM)
+                disk->tray_status = VIR_DOMAIN_DISK_TRAY_CLOSED;
 
-        if (!table)
             continue;
+        }
 
         if (diskpriv->qomName)
             entryname = diskpriv->qomName;
