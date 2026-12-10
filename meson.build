@@ -109,6 +109,11 @@ if sysusersdir == ''
   sysusersdir = prefix / 'lib' / 'sysusers.d'
 endif
 
+tmpfilesdir = get_option('tmpfilesdir')
+if tmpfilesdir == ''
+  tmpfilesdir = prefix / 'lib' / 'tmpfiles.d'
+endif
+
 bindir = prefix / get_option('bindir')
 datadir = prefix / get_option('datadir')
 includedir = prefix / get_option('includedir')

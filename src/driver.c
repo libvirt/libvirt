@@ -79,8 +79,8 @@ virDriverLoadModule(const char *name,
  * pools, etc.) doesn't play nice with using '--timeout' on daemon's command
  * line because the objects are attempted to autostart on every start of
  * corresponding driver/daemon. To resolve this problem, a file is created in
- * driver's private directory (which doesn't survive host's reboot) and thus
- * autostart is attempted only once.
+ * driver's private directory (which is wiped across host boots and soft
+ * reboots) and thus autostart is attempted only once per boot.
  */
 int
 virDriverShouldAutostart(const char *dir,

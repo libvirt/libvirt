@@ -1,0 +1,2 @@
+# Clean up driver autostart sentinel files on boot and soft reboot
+r! @runstatedir@/libvirt/*/autostarted

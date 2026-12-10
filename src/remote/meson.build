@@ -313,6 +313,24 @@ if conf.has('WITH_REMOTE')
       rename: [ 'libvirt.conf' ],
     )
 
+    if init_script == 'systemd'
+      tmpfiles_conf = configuration_data({
+        'runstatedir': runstatedir,
+      })
+
+      tmpfiles_file = configure_file(
+        input: 'libvirt.tmpfiles.conf.in',
+        output: '@BASENAME@',
+        configuration: tmpfiles_conf,
+      )
+
+      install_data(
+        tmpfiles_file,
+        install_dir: tmpfilesdir,
+        rename: [ 'libvirt.conf' ],
+      )
+    endif
+
     virt_helpers += {
       'name': 'virt-ssh-helper',
       'sources': [
