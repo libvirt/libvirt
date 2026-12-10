@@ -1658,6 +1658,12 @@ qemuMonitorGetCPUInfoHotplug(struct qemuMonitorQueryHotpluggableCpusEntry *hotpl
      * logical vcpus in the guest */
     mainvcpu = 0;
     for (i = 0; i < nhotplugvcpus; i++) {
+        if (mainvcpu >= maxvcpus) {
+            VIR_DEBUG("invalid vcpu data returned by qemu (mainvcpu='%zu' >= maxvcpus='%zu')",
+                      mainvcpu, maxvcpus);
+            return -1;
+        }
+
         vcpus[mainvcpu].online = !!hotplugvcpus[i].qom_path;
         vcpus[mainvcpu].hotpluggable = !!hotplugvcpus[i].alias ||
                                          !vcpus[mainvcpu].online;
@@ -1676,6 +1682,11 @@ qemuMonitorGetCPUInfoHotplug(struct qemuMonitorQueryHotpluggableCpusEntry *hotpl
 
         /* copy state information to sub vcpus */
         for (subvcpu = mainvcpu + 1; subvcpu < mainvcpu + hotplugvcpus[i].vcpus; subvcpu++) {
+            if (subvcpu >= maxvcpus) {
+                VIR_DEBUG("invalid vcpu data returned by qemu (subvcpu='%zu' >= maxvcpus='%zu')",
+                          subvcpu, maxvcpus);
+                return -1;
+            }
             vcpus[subvcpu].online = vcpus[mainvcpu].online;
             vcpus[subvcpu].hotpluggable = vcpus[mainvcpu].hotpluggable;
         }
@@ -1705,6 +1716,11 @@ qemuMonitorGetCPUInfoHotplug(struct qemuMonitorQueryHotpluggableCpusEntry *hotpl
             for (; anyvcpu < maxvcpus; anyvcpu++) {
                 if (vcpus[anyvcpu].tid == 0)
                     break;
+            }
+
+            if (anyvcpu == maxvcpus) {
+                VIR_DEBUG("empty vcpu thread not found");
+                return -1;
             }
         }
 
