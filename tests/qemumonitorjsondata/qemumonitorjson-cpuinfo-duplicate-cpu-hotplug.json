@@ -1,0 +1,15 @@
+{
+    "return": [
+        {
+            "props": {
+                "core-id": 0,
+                "thread-id": 0,
+                "socket-id": 0
+            },
+            "vcpus-count": 2,
+            "qom-path": "/machine/unattached/device[0]",
+            "type": "qemu64-x86_64-cpu"
+        }
+    ],
+    "id": "libvirt-1"
+}

@@ -1,0 +1,14 @@
+[vcpu libvirt-id='0']
+    online=yes
+    hotpluggable=no
+    thread-id='111'
+    query-cpus-id='0'
+    qom_path='/machine/unattached/device[0]'
+    topology: vcpus='1'
+[vcpu libvirt-id='1']
+    online=yes
+    hotpluggable=no
+    thread-id='222'
+    query-cpus-id='1'
+    qom_path='/machine/unattached/device[0]'
+    topology: vcpus='1'
