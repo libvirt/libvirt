@@ -788,6 +788,30 @@ mymain(void)
                        "<source protocol='rbd' name='testshare'>\n"
                        "  <host name='example.com'/>\n"
                        "</source>\n");
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1]",
+                       "<source protocol='rbd' name='pool/image'>\n"
+                       "  <host name='2001:db8::1'/>\n"
+                       "</source>\n");
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1]\\:6789",
+                       "<source protocol='rbd' name='pool/image'>\n"
+                       "  <host name='2001:db8::1' port='6789'/>\n"
+                       "</source>\n");
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1]:conf=/etc/ceph/ceph.conf",
+                       "<source protocol='rbd' name='pool/image'>\n"
+                       "  <host name='2001:db8::1'/>\n"
+                       "  <config file='/etc/ceph/ceph.conf'/>\n"
+                       "</source>\n");
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1]\\;192.168.1.1\\;[2001\\:db8\\:\\:2]\\:6789",
+                       "<source protocol='rbd' name='pool/image'>\n"
+                       "  <host name='2001:db8::1'/>\n"
+                       "  <host name='192.168.1.1'/>\n"
+                       "  <host name='2001:db8::2' port='6789'/>\n"
+                       "</source>\n");
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1\\", NULL);
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1]\\", NULL);
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1]foo", NULL);
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[2001\\:db8\\:\\:1]\\:", NULL);
+    TEST_BACKING_PARSE("rbd:pool/image:mon_host=[]", NULL);
     TEST_BACKING_PARSE("nbd:example.org:6000:exportname=blah",
                        "<source protocol='nbd' name='blah'>\n"
                        "  <host name='example.org' port='6000'/>\n"

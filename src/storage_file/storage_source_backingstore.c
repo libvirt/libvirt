@@ -129,27 +129,40 @@ static int
 virStorageSourceRBDAddHost(virStorageSource *src,
                            char *hostport)
 {
-    char *port;
-    size_t skip;
+    char *port = NULL;
     g_auto(GStrv) parts = NULL;
 
     VIR_EXPAND_N(src->hosts, src->nhosts, 1);
 
-    if ((port = strchr(hostport, ']'))) {
-        /* ipv6, strip brackets */
+    if (*hostport == '[') {
+        /* IPv6 address in brackets, optionally followed by '\:port' */
+        char *end = strchr(hostport, ']');
+
+        if (!end || end == hostport + 1) {
+            virReportError(VIR_ERR_INVALID_ARG,
+                           _("malformed IPv6 host '%1$s'"), hostport);
+            goto error;
+        }
+
         hostport += 1;
-        skip = 3;
-    } else {
-        port = strstr(hostport, "\\:");
-        skip = 2;
+        *end = '\0';
+
+        if (STRPREFIX(end + 1, "\\:")) {
+            port = end + 3;
+        } else if (*(end + 1) != '\0') {
+            virReportError(VIR_ERR_INVALID_ARG,
+                           _("unexpected characters after IPv6 host: '%1$s'"),
+                           end + 1);
+            goto error;
+        }
+    } else if ((port = strstr(hostport, "\\:"))) {
+        *port = '\0';
+        port += 2;
     }
 
-    if (port) {
-        *port = '\0';
-        port += skip;
-        if (virStringParsePort(port, &src->hosts[src->nhosts - 1].port) < 0)
-            goto error;
-    }
+    if (port &&
+        virStringParsePort(port, &src->hosts[src->nhosts - 1].port) < 0)
+        goto error;
 
     parts = g_strsplit(hostport, "\\:", 0);
     if (!parts)
