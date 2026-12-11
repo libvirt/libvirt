@@ -1110,6 +1110,12 @@ mymain(void)
                          "  <snapshot name='snapshotname'/>\n"
                          "  <config file='/path/to/conf'/>\n"
                          "</source>\n");
+    TEST_JSON_FORMAT_NET("<source protocol='rbd' name='libvirt/namespace/test'>\n"
+                         "  <host name='example.com' port='1234'/>\n"
+                         "  <host name='example2.com'/>\n"
+                         "  <snapshot name='snapshotname'/>\n"
+                         "  <config file='/path/to/conf'/>\n"
+                         "</source>\n");
     TEST_JSON_FORMAT_NET("<source protocol='iscsi' name='iqn.2016-12.com.virttest:emulated-iscsi-noauth.target/0'>\n"
                          "  <host name='test.org' port='3260'/>\n"
                          "</source>\n");

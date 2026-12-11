@@ -926,6 +926,7 @@ virStorageSourceParseBackingJSONRBD(virStorageSource *src,
 {
     const char *filename;
     const char *pool = virJSONValueObjectGetString(json, "pool");
+    const char *namespace = virJSONValueObjectGetString(json, "namespace");
     const char *image = virJSONValueObjectGetString(json, "image");
     const char *conf = virJSONValueObjectGetString(json, "conf");
     const char *snapshot = virJSONValueObjectGetString(json, "snapshot");
@@ -946,7 +947,10 @@ virStorageSourceParseBackingJSONRBD(virStorageSource *src,
         return -1;
     }
 
-    src->path = g_strdup_printf("%s/%s", pool, image);
+    if (namespace && *namespace)
+        src->path = g_strdup_printf("%s/%s/%s", pool, namespace, image);
+    else
+        src->path = g_strdup_printf("%s/%s", pool, image);
     src->snapshot = g_strdup(snapshot);
     src->configFile = g_strdup(conf);
 
