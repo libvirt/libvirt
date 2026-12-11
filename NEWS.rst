@@ -25,6 +25,11 @@ v13.0.0 (unreleased)
     the TDX error or the SEV reason code. Previously they were only written
     to the domain log.
 
+  * qemu: support custom command line for helpers
+
+    Custom arguments can be added to passt and virtiofsd by adding
+    ``<qemu:arg`` element to the corresponding device.
+
 * **Improvements**
 
 * **Bug fixes**
