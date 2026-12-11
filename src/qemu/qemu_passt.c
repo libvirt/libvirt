@@ -208,6 +208,7 @@ qemuPasstBuildCommand(char **socketName,
 {
     g_autofree char *passtSocketName = qemuPasstCreateSocketPath(vm, net);
     g_autofree char *pidfile = qemuPasstCreatePidFilename(vm, net);
+    qemuDomainDeviceXmlNsDef *nsdef = net->namespaceData;
     g_autoptr(virCommand) cmd = NULL;
     size_t i;
 
@@ -343,6 +344,12 @@ qemuPasstBuildCommand(char **socketName,
             }
         }
         virCommandAddArg(cmd, virBufferCurrentContent(&buf));
+    }
+
+    if (nsdef && nsdef->args) {
+        size_t len = g_strv_length(nsdef->args);
+        for (i = 0; i < len; i++)
+            virCommandAddArg(cmd, nsdef->args[i]);
     }
 
     if (socketName)
