@@ -763,6 +763,23 @@ Example:
      </qemu:override>
    </domain>
 
+Using custom commandline for helper binaries
+---------------------------------------------
+
+For development purposes, some devices support adding custom command line
+arguments, :since:`Since 13.0.0`
+
+Currently, passt and virtiofsd can be used like this:
+
+::
+
+   <interface>
+     ...
+     <qemu:commandline>
+       <qemu:arg value='--argument'/>
+     <qemu:commandline/>
+   </interface>
+
 Example domain XML config
 -------------------------
 
