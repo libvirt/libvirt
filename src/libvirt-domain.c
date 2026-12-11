@@ -14319,6 +14319,8 @@ virDomainDelThrottleGroup(virDomainPtr dom,
 
     conn = dom->conn;
 
+    virCheckReadOnlyGoto(conn->flags, error);
+
     if (conn->driver->domainDelThrottleGroup) {
         int ret;
         ret = conn->driver->domainDelThrottleGroup(dom, group, flags);
