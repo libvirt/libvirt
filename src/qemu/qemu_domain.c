@@ -4965,7 +4965,7 @@ qemuDomainValidateStorageSource(virStorageSource *src,
                     return -1;
                 }
 
-                if (actualType != VIR_STORAGE_TYPE_NETWORK &&
+                if (actualType != VIR_STORAGE_TYPE_NETWORK ||
                     src->protocol != VIR_STORAGE_NET_PROTOCOL_RBD) {
                     virReportError(VIR_ERR_CONFIG_UNSUPPORTED, "%s",
                                    _("librbd encryption is supported only with RBD backed disks"));

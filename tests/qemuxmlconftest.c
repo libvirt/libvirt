@@ -1655,6 +1655,7 @@ mymain(void)
     DO_TEST_CAPS_LATEST("disk-network-rbd-encryption-layering");
     DO_TEST_CAPS_VER_PARSE_ERROR("disk-network-rbd-encryption-luks-any", "7.2.0");
     DO_TEST_CAPS_LATEST("disk-network-rbd-encryption-luks-any");
+    DO_TEST_CAPS_LATEST_PARSE_ERROR("disk-network-nbd-encryption-librbd");
     DO_TEST_CAPS_LATEST_PARSE_ERROR("disk-encryption-wrong");
     DO_TEST_CAPS_LATEST("disk-network-rbd-no-colon");
     DO_TEST_CAPS_LATEST_PARSE_ERROR("disk-network-sheepdog");
