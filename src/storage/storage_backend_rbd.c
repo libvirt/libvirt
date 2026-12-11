@@ -767,6 +767,13 @@ virStorageBackendRBDCleanupSnapshots(rados_ioctx_t ioctx,
 
     } while (snap_count == -ERANGE);
 
+    if (snap_count < 0) {
+        virReportSystemError(-snap_count,
+                             _("failed to list snapshots of RBD image '%1$s/%2$s'"),
+                             source->name, vol->name);
+        goto cleanup;
+    }
+
     VIR_DEBUG("Found %d snapshots for volume %s/%s", snap_count,
               source->name, vol->name);
 
