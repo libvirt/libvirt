@@ -1,0 +1,34 @@
+{
+  "node-name": "node-a-f",
+  "read-only": false,
+  "driver": "raw",
+  "file": "node-a-s"
+}
+{
+  "driver": "rbd",
+  "pool": "rbdpool",
+  "image": "rbdimg",
+  "server": [
+    {
+      "host": "host1.example.com",
+      "port": "0"
+    },
+    {
+      "host": "host2.example.com",
+      "port": "0"
+    }
+  ],
+  "encrypt": {
+    "format": "luks",
+    "key-secret": "node-a-f-encalias"
+  },
+  "user": "testuser-rbd",
+  "auth-client-required": [
+    "cephx",
+    "none"
+  ],
+  "key-secret": "node-a-s-secalias",
+  "node-name": "node-a-s",
+  "auto-read-only": true,
+  "discard": "unmap"
+}

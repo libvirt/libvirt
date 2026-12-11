@@ -1172,6 +1172,7 @@ mymain(void)
     TEST_DISK_TO_JSON("file-qcow2-backing-chain-unterminated");
     TEST_DISK_TO_JSON("file-qcow2-backing-chain-encryption");
     TEST_DISK_TO_JSON("network-qcow2-backing-chain-encryption_auth");
+    TEST_DISK_TO_JSON("network-raw-rbd-encryption-librbd");
 
     TEST_DISK_TO_JSON("file-backing_basic-unmap");
     TEST_DISK_TO_JSON("file-backing_basic-unmap-detect");

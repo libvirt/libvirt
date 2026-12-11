@@ -686,7 +686,8 @@ qemuBlockStorageSourceGetRBDProps(virStorageSource *src,
             return NULL;
     }
 
-    if (src->encryption &&
+    if (!onlytarget &&
+        src->encryption &&
         src->encryption->engine == VIR_STORAGE_ENCRYPTION_ENGINE_LIBRBD) {
         size_t i;
 
