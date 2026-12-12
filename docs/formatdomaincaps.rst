@@ -780,6 +780,34 @@ Interface device corresponds to `panic device
 ``model``
    Options for the ``model`` attribute of the ``<panic/>`` element
 
+Sound device
+^^^^^^^^^^^^
+
+Sound device corresponds to `sound devices
+<formatdomain.html#sound-devices>`__ (``<sound/>``) in domain XML. :since:`Since 13.0.0`
+
+::
+
+  <domainCapabilities>
+    ...
+    <devices>
+      <sound supported='yes'>
+        <enum name='model'>
+          <value>sb16</value>
+          <value>ac97</value>
+          <value>ich6</value>
+        </enum>
+      </sound>
+      ...
+    </devices>
+  </domainCapabilities>
+
+``model``
+   Options for the ``model`` attribute of the ``<sound/>`` element
+
+If the hypervisor provides no usable sound device model, the element is
+reported as ``<sound supported='no'/>``.
+
 
 Features
 ~~~~~~~~
