@@ -147,6 +147,11 @@
   <flag name='nvme'/>
   <flag name='nvme-ns'/>
   <flag name='usb-bot'/>
+  <flag name='intel-hda'/>
+  <flag name='ac97'/>
+  <flag name='es1370'/>
+  <flag name='sb16'/>
+  <flag name='isa-pcspk'/>
   <version>7002000</version>
   <microcodeVersion>0</microcodeVersion>
   <package>qemu-7.2.0-6.fc37</package>

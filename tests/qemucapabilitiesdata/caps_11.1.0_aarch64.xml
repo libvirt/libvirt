@@ -196,6 +196,9 @@
   <flag name='iothread.poll-weight'/>
   <flag name='win-dmp.guest-aware'/>
   <flag name='vfio-pci.ats'/>
+  <flag name='intel-hda'/>
+  <flag name='ac97'/>
+  <flag name='es1370'/>
   <version>11001000</version>
   <microcodeVersion>61700287</microcodeVersion>
   <package>v11.1.0</package>

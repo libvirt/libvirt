@@ -169,6 +169,9 @@
   <flag name='nvme-ns'/>
   <flag name='usb-bot'/>
   <flag name='arm-smmuv3'/>
+  <flag name='intel-hda'/>
+  <flag name='ac97'/>
+  <flag name='es1370'/>
   <version>8002000</version>
   <microcodeVersion>0</microcodeVersion>
   <package>qemu-8.2.0-7.fc39</package>

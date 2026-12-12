@@ -199,6 +199,11 @@
   <flag name='amd-iommu'/>
   <flag name='usb-bot'/>
   <flag name='amd-iommu.xtsup'/>
+  <flag name='intel-hda'/>
+  <flag name='ac97'/>
+  <flag name='es1370'/>
+  <flag name='sb16'/>
+  <flag name='isa-pcspk'/>
   <version>8001000</version>
   <microcodeVersion>43100245</microcodeVersion>
   <package>v8.1.0</package>

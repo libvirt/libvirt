@@ -202,6 +202,9 @@
   <flag name='vfio-pci.ats'/>
   <flag name='virtio-blk.fua'/>
   <flag name='host_device.accept-read-only-device'/>
+  <flag name='intel-hda'/>
+  <flag name='ac97'/>
+  <flag name='es1370'/>
   <version>11001050</version>
   <microcodeVersion>61700288</microcodeVersion>
   <package>v11.1.0-3637-gf29ccc287a</package>

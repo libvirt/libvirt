@@ -791,6 +791,13 @@ VIR_ENUM_IMPL(virQEMUCaps,
               "intel-iommu.svm", /* QEMU_CAPS_INTEL_IOMMU_SVM */
               "virtio-blk.fua", /* QEMU_CAPS_VIRTIO_BLK_FUA */
               "host_device.accept-read-only-device", /* QEMU_CAPS_HOST_DEVICE_ACCEPT_READ_ONLY */
+              "intel-hda", /* QEMU_CAPS_DEVICE_INTEL_HDA */
+
+              /* 515 */
+              "ac97", /* QEMU_CAPS_DEVICE_AC97 */
+              "es1370", /* QEMU_CAPS_DEVICE_ES1370 */
+              "sb16", /* QEMU_CAPS_DEVICE_SB16 */
+              "isa-pcspk", /* QEMU_CAPS_DEVICE_ISA_PCSPK */
     );
 
 
@@ -1363,6 +1370,11 @@ struct virQEMUCapsStringFlags virQEMUCapsObjectTypes[] = {
     { "usb-storage", QEMU_CAPS_DEVICE_USB_STORAGE },
     { "virtio-mmio", QEMU_CAPS_DEVICE_VIRTIO_MMIO },
     { "ich9-intel-hda", QEMU_CAPS_DEVICE_ICH9_INTEL_HDA },
+    { "intel-hda", QEMU_CAPS_DEVICE_INTEL_HDA },
+    { "AC97", QEMU_CAPS_DEVICE_AC97 },
+    { "ES1370", QEMU_CAPS_DEVICE_ES1370 },
+    { "sb16", QEMU_CAPS_DEVICE_SB16 },
+    { "isa-pcspk", QEMU_CAPS_DEVICE_ISA_PCSPK },
     { "pvpanic", QEMU_CAPS_DEVICE_PANIC },
     { "usb-kbd", QEMU_CAPS_DEVICE_USB_KBD },
     { "usb-audio", QEMU_CAPS_OBJECT_USB_AUDIO },

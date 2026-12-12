@@ -167,6 +167,9 @@
   <flag name='iommufd'/>
   <flag name='uefi-vars'/>
   <flag name='arm-smmuv3'/>
+  <flag name='intel-hda'/>
+  <flag name='ac97'/>
+  <flag name='es1370'/>
   <version>10000000</version>
   <microcodeVersion>61700285</microcodeVersion>
   <package>v10.0.0</package>
