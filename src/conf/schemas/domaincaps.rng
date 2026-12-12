@@ -261,6 +261,9 @@
       <optional>
         <ref name="console"/>
       </optional>
+      <optional>
+        <ref name="sound"/>
+      </optional>
     </element>
   </define>
 
@@ -343,6 +346,13 @@
 
   <define name="console">
     <element name="console">
+      <ref name="supported"/>
+      <ref name="enum"/>
+    </element>
+  </define>
+
+  <define name="sound">
+    <element name="sound">
       <ref name="supported"/>
       <ref name="enum"/>
     </element>

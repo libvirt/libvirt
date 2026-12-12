@@ -763,6 +763,18 @@ virDomainCapsDeviceConsoleFormat(virBuffer *buf,
     FORMAT_EPILOGUE(console);
 }
 
+
+static void
+virDomainCapsDeviceSoundFormat(virBuffer *buf,
+                               const virDomainCapsDeviceSound *sound)
+{
+    FORMAT_PROLOGUE(sound);
+
+    ENUM_PROCESS(sound, model, virDomainSoundModelTypeToString);
+
+    FORMAT_EPILOGUE(sound);
+}
+
 /**
  * virDomainCapsFeatureGICFormat:
  * @buf: target buffer
@@ -976,6 +988,7 @@ virDomainCapsFormat(const virDomainCaps *caps)
     virDomainCapsDeviceNetFormat(&buf, &caps->net);
     virDomainCapsDevicePanicFormat(&buf, &caps->panic);
     virDomainCapsDeviceConsoleFormat(&buf, &caps->console);
+    virDomainCapsDeviceSoundFormat(&buf, &caps->sound);
 
     virBufferAdjustIndent(&buf, -2);
     virBufferAddLit(&buf, "</devices>\n");

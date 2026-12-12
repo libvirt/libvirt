@@ -291,6 +291,11 @@ struct _virDomainCapsDeviceConsole {
     virDomainCapsEnum type;   /* virDomainChrType */
 };
 
+typedef struct _virDomainCapsDeviceSound virDomainCapsDeviceSound;
+struct _virDomainCapsDeviceSound {
+    virTristateBool supported;
+    virDomainCapsEnum model;   /* virDomainSoundModel */
+};
 
 typedef enum {
     VIR_DOMAIN_CAPS_FEATURE_IOTHREADS = 0,
@@ -333,6 +338,7 @@ struct _virDomainCaps {
     virDomainCapsDeviceNet net;
     virDomainCapsDevicePanic panic;
     virDomainCapsDeviceConsole console;
+    virDomainCapsDeviceSound sound;
     /* add new domain devices here */
 
     virDomainCapsFeatureGIC gic;
