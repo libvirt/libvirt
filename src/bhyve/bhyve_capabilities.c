@@ -168,6 +168,15 @@ virBhyveDomainCapsFill(virDomainCaps *caps,
                              VIR_DOMAIN_CHR_TYPE_NMDM,
                              VIR_DOMAIN_CHR_TYPE_TCP);
 
+    caps->sound.supported = VIR_TRISTATE_BOOL_NO;
+    if (virBhyveCapsGet(bhyvecaps, BHYVE_CAP_SOUND_HDA)) {
+        caps->sound.supported = VIR_TRISTATE_BOOL_YES;
+        caps->sound.model.report = true;
+
+        VIR_DOMAIN_CAPS_ENUM_SET(caps->sound.model,
+                                 VIR_DOMAIN_SOUND_MODEL_ICH7);
+    }
+
     return 0;
 }
 

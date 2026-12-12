@@ -533,6 +533,9 @@ mymain(void)
 
     virBhyveCapsSet(bhyve_caps, BHYVE_CAP_LPC_TPM);
     DO_TEST_BHYVE("tpm", "/usr/sbin/bhyve", bhyve_caps, VIR_DOMAIN_VIRT_BHYVE);
+
+    virBhyveCapsSet(bhyve_caps, BHYVE_CAP_SOUND_HDA);
+    DO_TEST_BHYVE("sound", "/usr/sbin/bhyve", bhyve_caps, VIR_DOMAIN_VIRT_BHYVE);
 #endif /* WITH_BHYVE */
 
     return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;

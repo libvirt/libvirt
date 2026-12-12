@@ -50,6 +50,7 @@
         <value>nmdm</value>
       </enum>
     </console>
+    <sound supported='no'/>
   </devices>
   <features>
     <gic supported='no'/>
