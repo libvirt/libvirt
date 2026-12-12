@@ -984,6 +984,9 @@ void virQEMUCapsFillDomainDevicePanicCaps(virQEMUCaps *qemuCaps,
 void virQEMUCapsFillDomainDeviceConsoleCaps(virQEMUCaps *qemuCaps,
                                             virDomainCapsDeviceConsole *console);
 
+void virQEMUCapsFillDomainDeviceSoundCaps(virQEMUCaps *qemuCaps,
+                                          virDomainCapsDeviceSound *sound);
+
 bool virQEMUCapsGuestIsNative(virArch host,
                               virArch guest);
 

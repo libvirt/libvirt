@@ -203,6 +203,16 @@
         <value>dbus</value>
       </enum>
     </console>
+    <sound supported='yes'>
+      <enum name='model'>
+        <value>es1370</value>
+        <value>ac97</value>
+        <value>ich6</value>
+        <value>ich9</value>
+        <value>usb</value>
+        <value>virtio</value>
+      </enum>
+    </sound>
   </devices>
   <features>
     <gic supported='no'/>

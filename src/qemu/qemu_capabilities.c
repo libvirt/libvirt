@@ -7277,6 +7277,55 @@ virQEMUCapsFillDomainDeviceConsoleCaps(virQEMUCaps *qemuCaps,
 }
 
 
+void
+virQEMUCapsFillDomainDeviceSoundCaps(virQEMUCaps *qemuCaps,
+                                     virDomainCapsDeviceSound *sound)
+{
+    sound->model.report = true;
+
+    if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_ES1370))
+        VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                 VIR_DOMAIN_SOUND_MODEL_ES1370);
+
+    if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_AC97))
+        VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                 VIR_DOMAIN_SOUND_MODEL_AC97);
+
+    if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_INTEL_HDA))
+        VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                 VIR_DOMAIN_SOUND_MODEL_ICH6);
+
+    /* sb16 needs an ISA bus and pcspk is wired up through the PC
+     * machine's 'pcspk-audiodev' property, so both are x86-only even
+     * though e.g. qemu-system-ppc64 also builds these device types. */
+    if (ARCH_IS_X86(qemuCaps->arch)) {
+        if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_SB16))
+            VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                     VIR_DOMAIN_SOUND_MODEL_SB16);
+        if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_ISA_PCSPK))
+            VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                     VIR_DOMAIN_SOUND_MODEL_PCSPK);
+    }
+
+    if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_OBJECT_USB_AUDIO))
+        VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                 VIR_DOMAIN_SOUND_MODEL_USB);
+
+    if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_ICH9_INTEL_HDA))
+        VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                 VIR_DOMAIN_SOUND_MODEL_ICH9);
+
+    /* On s390 virtio devices get a CCW address, which would
+     * need virtio-sound-ccw. QEMU only provides the PCI and MMIO variants. */
+    if (virQEMUCapsGet(qemuCaps, QEMU_CAPS_DEVICE_VIRTIO_SOUND) &&
+        !ARCH_IS_S390(qemuCaps->arch))
+        VIR_DOMAIN_CAPS_ENUM_SET(sound->model,
+                                 VIR_DOMAIN_SOUND_MODEL_VIRTIO);
+
+    sound->supported = sound->model.values ? VIR_TRISTATE_BOOL_YES
+                                           : VIR_TRISTATE_BOOL_NO;
+}
+
 /**
  * virQEMUCapsSupportsGICVersion:
  * @qemuCaps: QEMU capabilities
@@ -7469,6 +7518,7 @@ virQEMUCapsFillDomainCaps(virQEMUDriverConfig *cfg,
     virDomainCapsDeviceNet *net = &domCaps->net;
     virDomainCapsDevicePanic *panic = &domCaps->panic;
     virDomainCapsDeviceConsole *console = &domCaps->console;
+    virDomainCapsDeviceSound *sound = &domCaps->sound;
     virFirmware **firmwares = cfg->firmwares;
     size_t nfirmwares = cfg->nfirmwares;
 
@@ -7517,6 +7567,7 @@ virQEMUCapsFillDomainCaps(virQEMUDriverConfig *cfg,
     virQEMUCapsFillDomainDeviceNetCaps(qemuCaps, net);
     virQEMUCapsFillDomainDevicePanicCaps(qemuCaps, domCaps->machine, panic);
     virQEMUCapsFillDomainDeviceConsoleCaps(qemuCaps, console);
+    virQEMUCapsFillDomainDeviceSoundCaps(qemuCaps, sound);
 
     return 0;
 }

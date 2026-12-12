@@ -361,6 +361,11 @@
         <value>dbus</value>
       </enum>
     </console>
+    <sound supported='yes'>
+      <enum name='model'>
+        <value>usb</value>
+      </enum>
+    </sound>
   </devices>
   <features>
     <gic supported='no'/>
