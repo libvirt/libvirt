@@ -1295,6 +1295,43 @@ virGetSubIDs(virSubID **retval, const char *file)
 }
 
 #if WITH_CAPNG
+
+/* virCapngUpdate:
+ *
+ * Call capng_update and set error if it fails.
+ */
+static int
+virCapngUpdate(capng_act_t action,
+               capng_type_t type,
+               unsigned int capability)
+{
+    /* At point of writing 'capng_update' can fail if internal state was not
+     * initialized (doens't set errno) or if capability is invalid (does set
+     * errno). */
+    if (capng_update(action, type, capability) < 0) {
+        const char *capstr = capng_capability_to_name(capability);
+
+        switch (action) {
+        case CAPNG_DROP:
+            virReportError(VIR_ERR_INTERNAL_ERROR,
+                           _("capng_update(): failed to drop capability '%1$s'"),
+                           NULLSTR(capstr));
+            break;
+
+        case CAPNG_ADD:
+            virReportError(VIR_ERR_INTERNAL_ERROR,
+                           _("capng_update(): failed to add capability '%1$s'"),
+                           NULLSTR(capstr));
+            break;
+        }
+
+        return -1;
+    }
+
+    return 0;
+}
+
+
 /* Set the real and effective uid and gid to the given values, while
  * maintaining the capabilities indicated by bits in @capBits. Return
  * 0 on success, -1 on failure (the original system error remains in
@@ -1324,10 +1361,10 @@ virSetUIDGIDWithCaps(uid_t uid, gid_t gid, gid_t *groups, int ngroups,
         capstr = capng_capability_to_name(i);
 
         if (capBits & (1ULL << i)) {
-            capng_update(CAPNG_ADD,
-                         CAPNG_EFFECTIVE|CAPNG_INHERITABLE|
-                         CAPNG_PERMITTED|CAPNG_BOUNDING_SET,
-                         i);
+            virCapngUpdate(CAPNG_ADD,
+                           CAPNG_EFFECTIVE|CAPNG_INHERITABLE|
+                           CAPNG_PERMITTED|CAPNG_BOUNDING_SET,
+                           i);
 
             VIR_DEBUG("Added '%s' to child capabilities' set", capstr);
         }
@@ -1336,18 +1373,18 @@ virSetUIDGIDWithCaps(uid_t uid, gid_t gid, gid_t *groups, int ngroups,
     if (gid != (gid_t)-1 &&
         !capng_have_capability(CAPNG_EFFECTIVE, CAP_SETGID)) {
         need_setgid = true;
-        capng_update(CAPNG_ADD, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETGID);
+        virCapngUpdate(CAPNG_ADD, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETGID);
     }
     if (uid != (uid_t)-1 &&
         !capng_have_capability(CAPNG_EFFECTIVE, CAP_SETUID)) {
         need_setuid = true;
-        capng_update(CAPNG_ADD, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETUID);
+        virCapngUpdate(CAPNG_ADD, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETUID);
     }
 
     /* We need also need setpcap to change the bounding set */
     if (!capng_have_capability(CAPNG_EFFECTIVE, CAP_SETPCAP)) {
         need_setpcap = true;
-        capng_update(CAPNG_ADD, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETPCAP);
+        virCapngUpdate(CAPNG_ADD, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETPCAP);
     }
 
     /* Tell system we want to keep caps across uid change */
@@ -1419,12 +1456,12 @@ virSetUIDGIDWithCaps(uid_t uid, gid_t gid, gid_t *groups, int ngroups,
 
     /* Drop the caps that allow setuid/gid (unless they were requested) */
     if (need_setgid)
-        capng_update(CAPNG_DROP, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETGID);
+        virCapngUpdate(CAPNG_DROP, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETGID);
     if (need_setuid)
-        capng_update(CAPNG_DROP, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETUID);
+        virCapngUpdate(CAPNG_DROP, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETUID);
     /* Throw away CAP_SETPCAP so no more changes */
     if (need_setpcap)
-        capng_update(CAPNG_DROP, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETPCAP);
+        virCapngUpdate(CAPNG_DROP, CAPNG_EFFECTIVE|CAPNG_PERMITTED, CAP_SETPCAP);
 
     if ((capng_ret = capng_apply(CAPNG_SELECT_CAPS)) < 0) {
         virReportError(VIR_ERR_INTERNAL_ERROR,
