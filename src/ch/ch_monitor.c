@@ -409,15 +409,54 @@ static int
 virCHMonitorBuildDiskSrcJson(virJSONValue **json,
                              const virStorageSource *src)
 {
+    const char *chFormat = NULL;
+
     if (!src->path) {
         virReportError(VIR_ERR_INVALID_ARG, "%s",
                        _("Missing disk file path in domain"));
         return -1;
     }
 
+    switch ((virStorageFileFormat)src->format) {
+    case VIR_STORAGE_FILE_RAW:
+        chFormat = "Raw";
+        break;
+    case VIR_STORAGE_FILE_QCOW2:
+        chFormat = "Qcow2";
+        break;
+    case VIR_STORAGE_FILE_VHD:
+        chFormat = "Vhdx";
+        break;
+    case VIR_STORAGE_FILE_VMDK:
+        chFormat = "FlatVmdk";
+        break;
+
+    case VIR_STORAGE_FILE_AUTO_SAFE:
+    case VIR_STORAGE_FILE_AUTO:
+    case VIR_STORAGE_FILE_NONE:
+    case VIR_STORAGE_FILE_DIR:
+    case VIR_STORAGE_FILE_BOCHS:
+    case VIR_STORAGE_FILE_CLOOP:
+    case VIR_STORAGE_FILE_DMG:
+    case VIR_STORAGE_FILE_ISO:
+    case VIR_STORAGE_FILE_VPC:
+    case VIR_STORAGE_FILE_VDI:
+    case VIR_STORAGE_FILE_FAT:
+    case VIR_STORAGE_FILE_PLOOP:
+    case VIR_STORAGE_FILE_BACKING:
+    case VIR_STORAGE_FILE_QCOW:
+    case VIR_STORAGE_FILE_QED:
+    case VIR_STORAGE_FILE_LAST:
+        virReportError(VIR_ERR_CONFIG_UNSUPPORTED,
+                       _("Unsupported disk source type '%1$s'. Supported types are raw, qcow2, vhd and vmdk."),
+                       virStorageFileFormatTypeToString(src->format));
+        return -1;
+    }
+
     if (virJSONValueObjectAdd(json,
                               "s:path", src->path,
                               "B:readonly", src->readonly,
+                              "s:image_type", chFormat,
                               NULL) < 0) {
         return -1;
     }
