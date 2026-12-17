@@ -405,6 +405,26 @@ virCHMonitorBuildMemoryJson(virJSONValue *content, virDomainDef *vmdef)
     return 0;
 }
 
+static int
+virCHMonitorBuildDiskSrcJson(virJSONValue **json,
+                             const virStorageSource *src)
+{
+    if (!src->path) {
+        virReportError(VIR_ERR_INVALID_ARG, "%s",
+                       _("Missing disk file path in domain"));
+        return -1;
+    }
+
+    if (virJSONValueObjectAdd(json,
+                              "s:path", src->path,
+                              "B:readonly", src->readonly,
+                              NULL) < 0) {
+        return -1;
+    }
+
+    return 0;
+}
+
 static virJSONValue*
 virCHMonitorBuildDiskJson(virDomainDiskDef *diskdef)
 {
@@ -415,11 +435,6 @@ virCHMonitorBuildDiskJson(virDomainDiskDef *diskdef)
 
     switch (diskdef->src->type) {
     case VIR_STORAGE_TYPE_FILE:
-        if (!diskdef->src->path) {
-            virReportError(VIR_ERR_INVALID_ARG, "%s",
-                           _("Missing disk file path in domain"));
-            return NULL;
-        }
         if (!diskdef->info.alias) {
             virReportError(VIR_ERR_INTERNAL_ERROR, "%s",
                            _("Missing disk alias"));
@@ -431,11 +446,8 @@ virCHMonitorBuildDiskJson(virDomainDiskDef *diskdef)
                            diskdef->src->path);
             return NULL;
         }
-        if (virJSONValueObjectAppendString(disk, "path", diskdef->src->path) < 0)
+        if (virCHMonitorBuildDiskSrcJson(&disk, diskdef->src) < 0) {
             return NULL;
-        if (diskdef->src->readonly) {
-            if (virJSONValueObjectAppendBoolean(disk, "readonly", true) < 0)
-                return NULL;
         }
         if (virJSONValueObjectAppendString(disk, "id", diskdef->info.alias) < 0) {
             return NULL;
