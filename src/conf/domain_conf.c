@@ -2725,6 +2725,10 @@ void virDomainFSDefFree(virDomainFSDef *def)
     g_free(def->idmap.gidmap);
     virBitmapFree(def->caps);
 
+    if (def->namespaceData && def->namespaceFree) {
+        (def->namespaceFree)(def->namespaceData);
+    }
+
     g_free(def);
 }
 
@@ -3026,6 +3030,10 @@ virDomainNetDefFree(virDomainNetDef *def)
     for (i = 0; i < def->nPortForwards; i++)
         virDomainNetPortForwardFree(def->portForwards[i]);
     g_free(def->portForwards);
+
+    if (def->namespaceData && def->namespaceFree) {
+        (def->namespaceFree)(def->namespaceData);
+    }
 
     virObjectUnref(def->privateData);
     g_free(def);
@@ -9737,6 +9745,7 @@ virDomainFSDefParseXML(virDomainXMLOption *xmlopt,
     if (xmlopt->ns.deviceParse) {
         if ((xmlopt->ns.deviceParse)(ctxt, &def->namespaceData) < 0)
             return NULL;
+        def->namespaceFree = xmlopt->ns.deviceFree;
     }
 
     return def;
@@ -10724,6 +10733,7 @@ virDomainNetDefParseXML(virDomainXMLOption *xmlopt,
     if (xmlopt->ns.deviceParse) {
         if ((xmlopt->ns.deviceParse)(ctxt, &def->namespaceData) < 0)
             return NULL;
+        def->namespaceFree = xmlopt->ns.deviceFree;
     }
 
 

@@ -973,6 +973,7 @@ struct _virDomainFSDef {
     virObject *privateData;
     virBitmap *caps;
     void *namespaceData;
+    virXMLNamespaceFree namespaceFree;
 };
 
 
@@ -1266,6 +1267,7 @@ struct _virDomainNetDef {
     virDomainVirtioOptions *virtio;
     virObject *privateData;
     void *namespaceData;
+    virXMLNamespaceFree namespaceFree;
 };
 
 typedef enum {
