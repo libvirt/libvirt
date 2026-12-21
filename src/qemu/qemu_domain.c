@@ -3781,6 +3781,7 @@ qemuDomainDeviceXmlNsDefFree(qemuDomainDeviceXmlNsDef *def)
         return;
 
     g_strfreev(def->args);
+    g_free(def);
 }
 
 
