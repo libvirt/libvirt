@@ -115,6 +115,9 @@ bhyveMonitorIO(int watch, int kq, int events G_GNUC_UNUSED, void *opaque)
     bhyveMonitor *mon = opaque;
     virDomainObj *vm = mon->vm;
     struct _bhyveConn *driver = mon->driver;
+    virObjectEvent *event = NULL;
+    virDomainEventStoppedDetailType detail = VIR_DOMAIN_EVENT_STOPPED_FAILED;
+    bool restarted = false;
     const char *name;
     struct kevent kev;
     int rc, status;
@@ -166,6 +169,7 @@ bhyveMonitorIO(int watch, int kq, int events G_GNUC_UNUSED, void *opaque)
                        _("Guest %1$s got signal %2$d and crashed"),
                        name, WTERMSIG(status));
         virBhyveProcessStop(driver, vm, VIR_DOMAIN_SHUTOFF_CRASHED, false);
+        detail = VIR_DOMAIN_EVENT_STOPPED_CRASHED;
     } else if (WIFEXITED(status) || shutdownBySignal) {
         if ((!shutdownBySignal && WEXITSTATUS(status) == 0) || mon->reboot) {
             /* 0 - reboot */
@@ -173,19 +177,21 @@ bhyveMonitorIO(int watch, int kq, int events G_GNUC_UNUSED, void *opaque)
                 vm->def->onReboot == VIR_DOMAIN_LIFECYCLE_ACTION_PRESERVE) {
                 VIR_INFO("Guest %s rebooted; domain on_reboot setting overridden, shutting down.", name);
                 virBhyveProcessStop(driver, vm, VIR_DOMAIN_SHUTOFF_SHUTDOWN, false);
+                detail = VIR_DOMAIN_EVENT_STOPPED_REBOOT;
             } else {
                 VIR_INFO("Guest %s rebooted; restarting domain.", name);
-                virBhyveProcessRestart(driver, vm);
+                restarted = virBhyveProcessRestart(driver, vm) == 0;
             }
         } else if (shutdownBySignal || WEXITSTATUS(status) < 3) {
             /* 1 - shutdown, 2 - halt, 3 - triple fault. others - error */
             if (vm->def->onPoweroff == VIR_DOMAIN_LIFECYCLE_ACTION_RESTART ||
                 vm->def->onPoweroff == VIR_DOMAIN_LIFECYCLE_ACTION_RESTART_RENAME) {
                 VIR_INFO("Guest %s shut itself down; domain on_poweroff setting overridden, attempting reboot.", name);
-                virBhyveProcessRestart(driver, vm);
+                restarted = virBhyveProcessRestart(driver, vm) == 0;
             } else {
                 VIR_INFO("Guest %s shut itself down; destroying domain.", name);
                 virBhyveProcessStop(driver, vm, VIR_DOMAIN_SHUTOFF_SHUTDOWN, false);
+                detail = VIR_DOMAIN_EVENT_STOPPED_SHUTDOWN;
             }
         } else {
             VIR_INFO("Guest %s had an error and exited with status %d; destroying domain.",
@@ -194,11 +200,18 @@ bhyveMonitorIO(int watch, int kq, int events G_GNUC_UNUSED, void *opaque)
         }
     }
 
-    if (!virDomainObjIsActive(vm) && !vm->persistent)
-        virDomainObjListRemove(driver->domains, vm);
+    if (restarted) {
+        event = virDomainEventRebootNewFromObj(vm);
+    } else if (!virDomainObjIsActive(vm)) {
+        event = virDomainEventLifecycleNewFromObj(vm, VIR_DOMAIN_EVENT_STOPPED, detail);
+
+        if (!vm->persistent)
+            virDomainObjListRemove(driver->domains, vm);
+    }
 
  cleanup:
     virObjectUnlock(vm);
+    virObjectEventStateQueue(driver->domainEventState, event);
 }
 
 static bhyveMonitor *
