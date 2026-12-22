@@ -3268,6 +3268,7 @@ doCoreDump(virQEMUDriver *driver,
 }
 
 #define QEMU_DOMAIN_CORE_DUMP_FLAGS \
+    VIR_DUMP_LIVE | \
     VIR_DUMP_CRASH | \
     VIR_DUMP_BYPASS_CACHE | \
     VIR_DUMP_RESET | \
@@ -3288,6 +3289,12 @@ qemuDomainCoreDumpWithFormat(virDomainPtr dom,
     virObjectEvent *event = NULL;
 
     virCheckFlags(QEMU_DOMAIN_CORE_DUMP_FLAGS, -1);
+
+    if ((flags & VIR_DUMP_LIVE) && (flags & VIR_DUMP_MEMORY_ONLY)) {
+        virReportInvalidArg(flags, "%s",
+                            "Live core dump is not supported for memory only format");
+        return -1;
+    }
 
     if (!(vm = qemuDomainObjFromDomain(dom)))
         return -1;
